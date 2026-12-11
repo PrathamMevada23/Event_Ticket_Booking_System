@@ -8,9 +8,9 @@ import {
   expect,
   test,
 } from 'vitest';
-import { getTestDatabaseConfig } from '../helpers/test-database.js';
+import { getIntegrationDatabaseConfig } from '../helpers/test-database.js';
 
-const client = new Client(getTestDatabaseConfig(process.env));
+const client = new Client(getIntegrationDatabaseConfig());
 
 beforeAll(() => client.connect());
 afterAll(() => client.end());

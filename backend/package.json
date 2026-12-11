@@ -17,10 +17,13 @@
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:integration": "node --env-file-if-exists=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "migrate": "node --env-file-if-exists=.env --import tsx src/database/migrate-cli.ts",
+    "migrate:test": "node --env-file-if-exists=.env.test --import tsx src/database/migrate-cli.ts --test"
   },
   "dependencies": {
-    "express": "^5.2.0"
+    "express": "^5.2.0",
+    "pg": "^8.16.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -30,7 +33,6 @@
     "@types/supertest": "^6.0.0",
     "@vitest/coverage-v8": "~4.1.0",
     "eslint": "^10.0.0",
-    "pg": "^8.16.0",
     "prettier": "^3.6.0",
     "supertest": "^7.1.0",
     "tsx": "^4.20.0",

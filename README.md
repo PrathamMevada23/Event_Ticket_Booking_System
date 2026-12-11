@@ -1,12 +1,12 @@
 # Event Ticket Booking System
 
-Software Craftsperson Internship assessment for Incubyte. Phase 0 establishes the development and testing foundation. It includes an API liveness endpoint and a React shell. The business specification, application schema, auth, event and booking workflows, finished UI, CI, and deployment are pending.
+Software Craftsperson Internship assessment for Incubyte. The project has an API liveness endpoint, a React shell, and a PostgreSQL schema for users, events, and bookings. Authentication, business workflows, the finished UI, and deployment are pending.
 
 ## Stack and prerequisites
 
 - Node.js 22 LTS (22.13 or newer within the 22.x line), npm, and Git.
 - Express and strict TypeScript for the API. React, Vite, and Tailwind CSS for the frontend.
-- PostgreSQL 16 via Docker Compose or a local installation. The integration test uses node-postgres.
+- PostgreSQL 16 via Docker Compose or a local installation, with a node-postgres pool and versioned SQL migrations.
 - Vitest, Supertest, and React Testing Library for tests. ESLint, Prettier, and EditorConfig for code quality.
 
 ## Local database
@@ -35,6 +35,14 @@ CREATE DATABASE event_booking_test OWNER event_booking_test;
 
 Set both URLs to your local PostgreSQL port, typically `5432`. Use the test role only in the test database.
 
+### Run migrations
+
+From `backend/`, use `npm run migrate` with `DATABASE_URL` in `.env`. It applies pending migrations to the development database's `public` schema. Use a role that can create the migration history table and apply the schema DDL. Running the command again reports when there are no pending migrations.
+
+Migration files use names such as `005_add_example.sql`. Add a new version for each schema change and keep applied files byte-for-byte intact. `schema_migrations` records the version, filename, checksum, and application time. A transaction-scoped advisory lock serializes runners for the same schema. All pending changes and their history records commit together. Keep SQL files schema-local and compatible with execution inside a PostgreSQL transaction. The runner owns transaction control.
+
+If a schema already has application tables and no recorded history, the runner reports that it needs reconciliation. For a manually migrated development database, review its schema and migration history before adopting the runner. For local migration verification, `npm run migrate:test` applies the same files to a separate `event_booking_test_migrations` schema using `TEST_DATABASE_URL`.
+
 ## Run the backend
 
 ```sh
@@ -59,14 +67,14 @@ Open [the development frontend](http://127.0.0.1:5173). The dev server forwards 
 
 ## Environment
 
-| Variable                                              | Where               | Purpose                                                                      |
-| ----------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------- |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Root `.env`         | Local development database settings                                          |
-| `POSTGRES_TEST_PASSWORD`, `POSTGRES_TEST_PORT`        | Root `.env`         | Isolated PostgreSQL test service settings                                    |
-| `PORT`                                                | `backend/.env`      | Local HTTP port, default `3000`                                              |
-| `DATABASE_URL`                                        | `backend/.env`      | Reserved development connection setting for a future database-backed feature |
-| `TEST_DATABASE_URL`                                   | `backend/.env.test` | Explicit connection for PostgreSQL integration tests                         |
-| `API_PROXY_TARGET`                                    | `frontend/.env`     | Vite proxy target. Match the backend port if you override it.                |
+| Variable                                              | Where               | Purpose                                                       |
+| ----------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Root `.env`         | Local development database settings                           |
+| `POSTGRES_TEST_PASSWORD`, `POSTGRES_TEST_PORT`        | Root `.env`         | Isolated PostgreSQL test service settings                     |
+| `PORT`                                                | `backend/.env`      | Local HTTP port, default `3000`                               |
+| `DATABASE_URL`                                        | `backend/.env`      | Development PostgreSQL connection used by `npm run migrate`   |
+| `TEST_DATABASE_URL`                                   | `backend/.env.test` | Explicit connection for PostgreSQL integration tests          |
+| `API_PROXY_TARGET`                                    | `frontend/.env`     | Vite proxy target. Match the backend port if you override it. |
 
 The checked-in environment examples contain local-only values. Keep real environment files out of Git. Percent-encode password characters with special meaning in connection URLs.
 
@@ -74,11 +82,13 @@ The checked-in environment examples contain local-only values. Keep real environ
 
 Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run format:check` from each package. Backend `npm test` includes unit tests and HTTP tests without PostgreSQL. Run `npm run test:unit` for unit tests only or `npm run test:coverage` for text and HTML coverage.
 
-For the PostgreSQL integration test, start the test database, copy `backend/.env.test.example` to `backend/.env.test`, then run `npm run test:integration` from `backend`. The guard accepts only a PostgreSQL connection to the dedicated role and database on numeric loopback, with an explicit port and password. It reads only `TEST_DATABASE_URL`. Keep this pointed at a local service and avoid forwarding a hosted database to the test port. Run one integration suite at a time when sharing an instance.
+For the PostgreSQL integration tests, start the test database, copy `backend/.env.test.example` to `backend/.env.test`, then run `npm run test:integration` from `backend`. The guard accepts only the dedicated test role and database on numeric loopback, with an explicit port and password. It reads only `TEST_DATABASE_URL`. Keep this pointed at a local service and avoid forwarding a hosted database to the test port.
+
+Vitest migrates a fresh schema for each run and drops it during teardown. The original test database's `public` schema can retain manually applied migrations. GitHub Actions supplies a clean PostgreSQL 16 service and runs the same integration command.
 
 ## My AI Usage
 
-- **Codex** assisted with toolkit evaluation and Phase 0 scaffolding, writing the first tests, configuring both packages, and running verification.
+- **Codex** assisted with toolkit evaluation, scaffolding, schema tests, and the database infrastructure. It wrote and ran the RED tests for migration safety before implementing the fixes.
 - **Context7 MCP** was invoked directly in Codex for version and configuration docs. The earlier toolkit session also checked Context7 through a temporary MCP client.
 - **Superpowers** Test-Driven Development, Systematic Debugging, and Verification Before Completion were already present as local skills. Test-Driven Development and Verification Before Completion guided scaffolding and verification. The Supabase PostgreSQL Best Practices skill was available for future database design.
 - **Bee** was evaluated during toolkit setup. Its reviewed integration had missing references and a workflow that conflicted with the required test-first sequence, so it was skipped.
