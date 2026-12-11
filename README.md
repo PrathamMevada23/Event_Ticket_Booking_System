@@ -1,0 +1,89 @@
+# Event Ticket Booking System
+
+Software Craftsperson Internship assessment for Incubyte. Phase 0 establishes the development and testing foundation. It includes an API liveness endpoint and a React shell. The business specification, application schema, auth, event and booking workflows, finished UI, CI, and deployment are pending.
+
+## Stack and prerequisites
+
+- Node.js 22 LTS (22.13 or newer within the 22.x line), npm, and Git.
+- Express and strict TypeScript for the API. React, Vite, and Tailwind CSS for the frontend.
+- PostgreSQL 16 via Docker Compose or a local installation. The integration test uses node-postgres.
+- Vitest, Supertest, and React Testing Library for tests. ESLint, Prettier, and EditorConfig for code quality.
+
+## Local database
+
+From the repository root, start both local PostgreSQL services:
+
+```sh
+docker compose up -d --wait
+docker compose ps
+```
+
+The development database is `event_booking` on `127.0.0.1:5432`. The test database is `event_booking_test` on `127.0.0.1:5433`. Stopping the test container clears its database. The development volume persists across `docker compose down`.
+
+Compose reads overrides from an optional root `.env`. Copy `.env.example` if you need to change a port or local credential. Keep connection URLs in sync with those overrides. PostgreSQL applies initial role and password settings when initializing a fresh data directory.
+
+If Docker is unavailable, install PostgreSQL 16 locally. In a local administrator's `psql` session, create two databases with dedicated login roles and set local passwords:
+
+```sql
+CREATE ROLE event_booking_dev LOGIN;
+CREATE ROLE event_booking_test LOGIN;
+\password event_booking_dev
+\password event_booking_test
+CREATE DATABASE event_booking OWNER event_booking_dev;
+CREATE DATABASE event_booking_test OWNER event_booking_test;
+```
+
+Set both URLs to your local PostgreSQL port, typically `5432`. Use the test role only in the test database.
+
+## Run the backend
+
+```sh
+cd backend
+npm ci
+npm run dev
+```
+
+The local API listens at `http://127.0.0.1:3000`. Check it with `curl http://127.0.0.1:3000/api/health`. This endpoint checks HTTP liveness. To run compiled JavaScript, use `npm run build` and `npm start`.
+
+## Run the frontend
+
+In another terminal:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [the development frontend](http://127.0.0.1:5173). The dev server forwards relative `/api` requests to Express. Use `npm run build` to compile the app and `npm run preview` to preview its static output.
+
+## Environment
+
+| Variable                                              | Where               | Purpose                                                                      |
+| ----------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Root `.env`         | Local development database settings                                          |
+| `POSTGRES_TEST_PASSWORD`, `POSTGRES_TEST_PORT`        | Root `.env`         | Isolated PostgreSQL test service settings                                    |
+| `PORT`                                                | `backend/.env`      | Local HTTP port, default `3000`                                              |
+| `DATABASE_URL`                                        | `backend/.env`      | Reserved development connection setting for a future database-backed feature |
+| `TEST_DATABASE_URL`                                   | `backend/.env.test` | Explicit connection for PostgreSQL integration tests                         |
+| `API_PROXY_TARGET`                                    | `frontend/.env`     | Vite proxy target. Match the backend port if you override it.                |
+
+The checked-in environment examples contain local-only values. Keep real environment files out of Git. Percent-encode password characters with special meaning in connection URLs.
+
+## Test and check
+
+Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run format:check` from each package. Backend `npm test` includes unit tests and HTTP tests without PostgreSQL. Run `npm run test:unit` for unit tests only or `npm run test:coverage` for text and HTML coverage.
+
+For the PostgreSQL integration test, start the test database, copy `backend/.env.test.example` to `backend/.env.test`, then run `npm run test:integration` from `backend`. The guard accepts only a PostgreSQL connection to the dedicated role and database on numeric loopback, with an explicit port and password. It reads only `TEST_DATABASE_URL`. Keep this pointed at a local service and avoid forwarding a hosted database to the test port. Run one integration suite at a time when sharing an instance.
+
+## My AI Usage
+
+- **Codex** assisted with toolkit evaluation and Phase 0 scaffolding, writing the first tests, configuring both packages, and running verification.
+- **Context7 MCP** was invoked directly in Codex for version and configuration docs. The earlier toolkit session also checked Context7 through a temporary MCP client.
+- **Superpowers** Test-Driven Development, Systematic Debugging, and Verification Before Completion were already present as local skills. Test-Driven Development and Verification Before Completion guided scaffolding and verification. The Supabase PostgreSQL Best Practices skill was available for future database design.
+- **Bee** was evaluated during toolkit setup. Its reviewed integration had missing references and a workflow that conflicted with the required test-first sequence, so it was skipped.
+- AI sped up checking setup options and writing boilerplate. Executing the commands exposed assumptions about supported dependency versions and the local runtime. The assessment PDF and observed results guided the decisions.
+
+Native Codex transcripts are kept in `prompts/codex/` as they become available. The active scaffolding session still needs its complete export once it ends. Include any other relevant AI conversations in the submission using their original exports or public share links.
+
+The local Superpowers skill files retain their upstream attribution. To reproduce the setup, check out [obra/superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7) at revision `22f0b463e7a5e579904dd6211a520321035526f7` and copy the three named directories from its `skills/` into `.agents/skills/`. The local copies are Git-ignored.
