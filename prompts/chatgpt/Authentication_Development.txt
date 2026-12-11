@@ -1,0 +1,127 @@
+done all, next?
+Database phase is officially complete. GitHub Actions also passed successfully in 38 seconds, confirming that our database infrastructure works outside your local environment.
+
+Unit & HTTP tests
+33/33
+Integration tests
+50/50
+CI pipeline
+Passed
+Next phase — Authentication and Authorization
+We'll complete authentication in four meaningful TDD cycles.
+
+Cycle
+
+Implementation
+
+1
+
+User registration
+
+2
+
+User login and JWT generation
+
+3
+
+Authentication middleware
+
+4
+
+Admin authorization
+
+
+
+
+Verified RED for POST /api/auth/register. Added 14 tests in [auth-register.test.ts](/Users/prathammevada/Desktop/Event_Booking_System/backend/tests/integration/auth-register.test.ts). All 14 reached Express and failed with 404 because the route is absent. The existing 50 integration tests and 33 unit and HTTP tests passed. Type checking, linting, formatting, and a native Argon2id verification smoke test also passed.
+
+The suite covers persisted registration, email normalization, duplicates including concurrent requests, invalid and missing fields, password validation, Argon2id verification with distinct salts, the default customer role, admin self-registration rejection, and exclusion of plaintext passwords and hashes from responses. The only changes are the tests and the Argon2 test dependency. I stopped before implementation, commit, or push.
+
+Proposed implementation structure
+- src/features/auth/register.route.ts handles Zod validation and the HTTP response.
+- src/features/auth/register.service.ts coordinates registration and password hashing.
+- src/features/auth/register.repository.ts uses the injected PostgreSQL pool and parameterized SQL.
+The tests propose 201 with { user: { id, email, role } }, 400 for invalid input or a submitted admin role, and 409 for a duplicate. The implementation should rely on PostgreSQL uniqueness for concurrent requests and the database default for the customer role. Exact password length bounds, Argon2id work factors, and JWT issuance remain open. 
+
+I used Test-Driven Development, Verification Before Completion, and Supabase PostgreSQL Best Practices, with Context7 for library documentation.
+
+Proposed RED commit
+test: add registration integration tests (RED)
+
+
+Co-authored-by: Codex <AI@users.noreply.github.com>
+
+Registration RED is verified correctly. All 14 new tests failed because the endpoint doesn't exist, while the previous 83 tests remain GREEN.
+Step 1 — Commit RED
+From the project root:
+git add backend/tests/integration/auth-register.test.ts \
+        backend/package.json \
+        backend/package-lock.json
+printf 'test: add registration integration tests (RED)\n\n\nCo-authored-by: Codex <AI@users.noreply.github.com>\n' | git commit -F -
+Step 2 — Finalize authentication decisions
+Component	Decision
+Password hashing	Argon2id
+Memory cost	19 MiB
+Time cost	2 iterations
+Parallelism	1
+Minimum password length	8 characters
+Maximum password length	128 characters
+Email normalization	Lowercase and trim
+Default role	Customer
+Duplicate registration	HTTP 409
+Invalid input	HTTP 400
+Successful registration	HTTP 201
+JWT issuance	During login
+JWT expiration	1 hour
+Token transport	Bearer token
+These are proposed implementation decisions, not explicit assessment requirements. Password limits should be checked against the existing tests before implementation.
+Step 3 — Registration GREEN implementation
+Since you've already gained hands-on experience implementing the database, I suggest letting Codex implement registration while we review its security and architecture.
+
+Give Codex this prompt:
+The registration RED tests have been verified and committed. Implement the minimum clean functionality required to make them pass.
+
+Use the proposed route, service and repository structure with dependency injection and parameterized SQL.
+
+Use Zod for request validation and Argon2id for password hashing with memoryCost 19456 KiB, timeCost 2 and parallelism 1.
+
+Use password lengths between 8 and 128 characters, checking compatibility with the existing test contract. Normalize emails, rely on PostgreSQL uniqueness to handle concurrent registrations, and map duplicate email violations to HTTP 409.
+
+Reject attempts to self-register as an administrator. Use the database's customer role default. Never return or log passwords or password hashes.
+
+Return HTTP 201 with the safe user object. Do not issue JWTs during registration.
+
+Use the existing centralized configuration and database infrastructure. Avoid unnecessary abstractions.
+
+Consult the installed relevant skills and Context7 where needed. Run all tests, type checking, linting, formatting and build.
+
+Do not weaken existing tests, implement login, commit or push. Report the GREEN results, implementation decisions, security considerations and proposed commit.
+
+Step 4 — Expected results
+Existing passing tests83
+Registration tests14
+Currently failing14
+GREEN target97/97
+
+
+
+
+POST /api/auth/register is GREEN. All 19 registration tests passed, along with the 83 existing backend tests and the frontend test. Type checking, linting, formatting, and builds passed in both packages. A compiled-server smoke test confirmed 201 for registration, 409 for duplicates, and a sanitized 400 for malformed JSON.
+
+The [registration module](/Users/prathammevada/Desktop/Event_Booking_System/backend/src/features/auth) separates Zod validation, password hashing, and persistence. It trims and lowercases email, validates passwords from 8 to 128 Unicode code points, and rejects client-supplied roles. Argon2id uses 19,456 KiB, 2 iterations, and 1 lane.
+
+A parameterized PostgreSQL insert relies on the email uniqueness constraint to handle concurrent requests and on the database default to assign customer. The 201 response contains only { user: { id, email, role } }. Error responses omit credentials and internal details, and the smoke test found no password or hash in server output. Registration issues no JWT.
+
+I used Test-Driven Development, Supabase PostgreSQL Best Practices, Verification Before Completion, and Context7. The changes are uncommitted.
+
+Proposed commit
+feat: implement customer registration
+
+
+Co-authored-by: Codex <AI@users.noreply.github.com>
+
+Registration is complete. Codex reports all 102 backend tests passing, including 19 registration tests. We also have a successful compiled-server smoke test.
+
+
+
+
