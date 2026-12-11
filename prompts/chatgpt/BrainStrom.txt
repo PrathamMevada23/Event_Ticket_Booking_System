@@ -1,0 +1,1619 @@
+Event Ticket Booking System Incubyte Assessment.pdf
+PDF
+Incubyte Assessment — Event Ticket Booking System
+I've read the complete four-page assignment. This is a particularly good problem for evaluating software craftsmanship because, underneath a seemingly simple ticket booking application, there are important problems involving concurrency, data integrity, authentication, authorization, business rules and architectural decisions.
+
+It is also similar to your Sweety assignment in terms of full-stack development, but we must approach this one very differently. The development process itself is being evaluated.
+
+For now, we will only analyse the requirements and possible solutions. No implementation yet.
+
+Phase 0 — Assignment understanding and engineering analysis
+1. What exactly do we have to build?
+A full-stack event ticket booking application with two types of users: customers and administrators.
+
+
+11
+API endpoints
+2
+User roles
+6
+Explicit business rules
+The assignment requires a persistent database, token-based authentication, a RESTful backend and a responsive React frontend using Tailwind. 
+Event Ticket Booking System Incubyte Assessment.pdf
+
+2. Complete functional requirements
+Endpoint                          Function                 Access
+POST /api/auth/register           Registration             Public
+POST /api/auth/login              Login                    Public
+GET /api/events                   Upcoming events          Authenticated
+GET /api/events/search            Search and filter        Authenticated
+POST /api/events                  Create event             Admin
+PUT /api/events/:id               Update event             Admin
+DELETE /api/events/:id            Delete event             Admin
+POST /api/events/:id/book         Book tickets             Authenticated
+POST /api/events/:id/add-seats    Increase availability    Admin
+GET /api/bookings/me              Personal bookings        Authenticated
+POST /api/bookings/:id/cancel     Cancel booking           Booking owner
+
+These are the required endpoints from the assignment, not additional features proposed by us.
+
+The frontend must support registration, login, event discovery, filters, booking, cancellation and administration. Unlike some TDD assignments, they explicitly care about visual appearance, responsiveness and user experience as well. 
+Event Ticket Booking System Incubyte Assessment.pdf
+
+3. Most important part — the business logic
+The CRUD endpoints are relatively straightforward. The booking and cancellation logic is where we can demonstrate our actual engineering skills.
+
+01
+
+Unique event code
+Two events cannot share an event code, even when created concurrently.
+
+02
+
+Valid ticket quantity
+Tickets must be positive whole numbers and cannot exceed available seats.
+
+03
+
+No booking past events
+Users cannot book an event that has already started.
+
+04
+
+Booking records
+Store the user, event, quantity, total price, booking timestamp and status.
+
+05
+
+Cancellation rules
+Only the original booking owner can cancel before the event starts. Cancellation restores seats exactly once.
+
+These are the five explicitly listed business rules in the PDF, with cancellation containing multiple conditions. 
+Event Ticket Booking System Incubyte Assessment.pdf
+
+4. The problems that aren't obvious in the assignment
+This is where we can differentiate our submission from a basic AI-generated CRUD application.
+
+Problem A — Concurrent booking (overbooking)
+Imagine there are five seats remaining. Two users simultaneously attempt to book four tickets each.
+
+Incorrect implementation
+
+Correct implementation
+
+Possible solutions:
+
+Approach                              Evaluation
+Check availability in JavaScript      Unsafe during concurrent requests
+Application-level mutex               Complicates multi-server deployment
+Database row-level locking            Reliable, but requires careful transaction handling
+Atomic conditional database update    Simple and effective for this requirement
+
+My initial preference is PostgreSQL with an atomic conditional update inside a database transaction.
+
+Problem B — Partial booking failure
+Suppose the system reduces available seats successfully but fails to create the booking record.
+
+The user gets no tickets, but the event loses seats.
+
+Both operations must succeed together or fail together.
+
+This is called atomicity, one of the ACID properties of databases.
+
+Problem C — Double cancellation
+A user books four tickets and sends two cancellation requests simultaneously.
+
+An incorrect implementation could return eight seats instead of four.
+
+We must ensure that a booking can transition from confirmed to cancelled exactly once.
+
+Problem D — Changing ticket prices
+Interactive price snapshot example
+Original ticket price
+₹500
+
+Updated ticket price
+₹800
+
+Tickets purchased
+2
+
+Original booking total
+₹1,000
+Correct historical price
+Recalculated total
+₹1,600
+Incorrect if price changed
+The assignment explicitly requires the ticket price at the time of booking. Therefore, existing bookings must remain unaffected by future event price changes.
+
+Problem E — Authorization vulnerabilities
+Hiding an admin button in React is not sufficient. A regular user could manually send an API request to create or delete events.
+
+We must enforce permissions on the backend.
+
+Similarly, knowing another user's booking ID must not allow someone to view or cancel that booking.
+
+Problem F — Event deletion
+What happens if an administrator deletes an event for which 100 customers already purchased tickets?
+
+The assignment doesn't specify this.
+
+Possible approaches include hard deletion, soft deletion or rejecting deletion when active bookings exist.
+
+We need to make a reasonable decision, document the assumption and explain the trade-off rather than silently deleting historical booking records.
+
+5. Technology stack — comparing options
+Backend
+Technology                        Advantages                                       Disadvantages
+Node.js + Express + TypeScript    Familiar, lightweight, flexible                  Requires explicit architecture
+NestJS                            Structured architecture, dependency injection    More boilerplate and learning overhead
+Python + FastAPI                  Validation, concise APIs                         Different language from frontend
+Ruby on Rails                     Strong conventions, rapid development            Less familiar to you
+
+Database
+Database      Advantages                                                      Disadvantages
+PostgreSQL    Transactions, constraints, relational integrity, concurrency    Requires database setup
+MongoDB       Flexible schemas, familiar MERN ecosystem                       Relational booking logic requires more care
+SQLite        Lightweight, persistent, easy setup                             Limited concurrent write behavior
+
+Recommended stack
+React + TypeScript
+
+Frontend
+Tailwind CSS
+
+Styling — mandatory
+Node.js + Express
+
+REST API
+PostgreSQL
+
+Persistent relational database
+Drizzle ORM
+
+Database access and migrations
+Vitest + Supertest
+
+Unit and API integration testing
+Zod
+
+Input validation
+GitHub Actions
+
+Continuous integration
+I've deliberately selected technologies that you have experience using in previous projects. Learning an entirely new framework just to impress the interviewer would be counterproductive given our deadline.
+
+Drizzle is a provisional choice because it provides type safety while keeping SQL operations relatively explicit. We can compare it with raw SQL and Prisma before finalizing.
+
+6. Architecture approach
+There are three reasonable approaches.
+
+Approach A — Simple MVC
+
+
+Fast to implement, but complex business rules can accumulate inside controllers.
+
+Approach B — Feature-based layered architecture
+
+Preferred
+Separates HTTP handling, business rules and database operations. Easier to test and maintain.
+Approach C — Microservices / full Clean Architecture
+
+Strong isolation for larger systems but introduces unnecessary complexity, abstractions and deployment overhead for this assignment.
+
+I would choose a feature-based modular monolith with lightweight layering.
+
+We should not create interfaces, factories, abstract classes or repositories for everything simply to claim we followed SOLID. Each abstraction must solve an actual problem.
+
+7. Database design
+We need three primary entities.
+
+
+Proposed conceptual ER diagram. PK = primary key, FK = foreign key, UQ = unique constraint.
+Additional decisions to evaluate:
+
+Database constraints to prevent negative seat availability.
+
+Store monetary values without floating-point calculation errors.
+
+Use consistent UTC timestamps.
+
+Database indexes for event searches.
+
+Secure administrator provisioning.
+
+Preserve booking history.
+
+This is an initial data model, not the finalized schema.
+
+8. Edge cases — our testing strategy
+We'll build a requirement-to-test mapping rather than randomly adding tests.
+
+Module                     Important scenarios
+Registration               Duplicate email, invalid email, missing fields, weak password, attempted admin registration
+Login                      Incorrect password, nonexistent user, missing credentials
+Authentication             Missing token, expired token, invalid token
+Authorization              Regular user accessing admin endpoints
+Create event               Duplicate code, invalid date, negative price, invalid seat count
+Update event               Conflicting code, nonexistent event, price changes
+Search                     Combined filters, empty results, invalid ranges, case sensitivity
+Booking                    Zero, negative, decimal or excessive ticket quantity
+Booking boundary           Exactly one seat, exactly all remaining seats
+Booking concurrency        Multiple requests competing for limited seats
+Past events                Past timestamps and exact event-start boundary
+Transaction failure        Inventory unchanged if booking creation fails
+Add seats                  Negative, zero, fractional or excessively large values
+My bookings                No bookings, correct user isolation
+Cancellation               Wrong owner, duplicate cancellation, started event
+Concurrent cancellation    Seats restored only once
+Frontend                   Loading, empty, error, success and disabled states
+
+Some of these are explicit requirements; others are proposed defensive test cases.
+
+Testing levels
+
+For this particular application, integration tests against a real PostgreSQL database are especially valuable because mocked repositories cannot prove that concurrency, database constraints and transactions work correctly.
+
+We should aim for high meaningful coverage, not artificially chase 100%.
+
+9. Requirements that need our own judgment
+These are the ambiguities I identified in the assignment.
+
+Ambiguity                                                     Proposed decision
+How is an admin created?                                      Admin seed script; public registration creates customers only
+Is an event code case-sensitive?                              Normalize consistently and enforce uniqueness
+Can an administrator delete an event with active bookings?    Reject deletion to preserve booking integrity
+Can ticket prices be zero?                                    Allow free events, reject negative prices
+Can an event initially have zero seats?                       Allow sold-out events
+Can past events be created?                                   Initially prefer future events only
+Can event dates be modified after bookings?                   Consider restrictions to protect existing customers
+How are search filters combined?                              AND logic
+What currency is used?                                        One documented application currency
+What happens at the exact start time?                         Booking and cancellation no longer allowed
+Is payment integration required?                              No
+Is individual seat selection required?                        No, only ticket quantities
+
+These decisions are not mandated by Incubyte. We'll refine them during specification development and document the final assumptions.
+
+That ability to recognize ambiguous requirements is precisely what they mentioned in the craft round.
+
+10. The most critical assignment instructions
+This deserves special attention because failing to follow the process could result in rejection even if the application works perfectly.
+
+AI co-authorship is mandatory
+Every commit involving AI assistance must include a co-author trailer, including assistance with boilerplate, tests and debugging.
+
+test: define insufficient seat booking behavior
+
+Used ChatGPT to identify relevant boundary conditions.
+Reviewed and verified the failing test before implementation.
+
+
+Co-authored-by: ChatGPT <AI@users.noreply.github.com>
+If multiple AI tools contributed to a commit, we should acknowledge each relevant tool.
+
+The assignment explicitly mandates this practice. 
+Event Ticket Booking System Incubyte Assessment.pdf
+
+Complete AI conversation history
+We must include every AI session used for this assessment.
+
+event-ticket-booking/
+└── prompts/
+    ├── chatgpt/
+    ├── codex/
+    └── antigravity/
+The above is only an example folder organization.
+
+Important rules from the PDF:
+
+Preserve chat history in its original exported or saved format.
+
+Public conversation share links are also permitted.
+
+Do not summarize, edit or convert conversations.
+
+Credentials, personal information and local file paths may be redacted.
+
+If a tool cannot export history, paste the complete conversation and identify the tool.
+
+Edited or summarized histories may lead to immediate rejection. 
+Event Ticket Booking System Incubyte Assessment.pdf
+
+This ChatGPT conversation itself needs to be included, since we are using it to analyse and design the assignment.
+
+Fresh repository
+We cannot reuse or adapt an earlier Incubyte assessment repository. We should also start from scratch rather than modifying your Sweety project.
+
+The first commit must be dated after receiving this assignment. 
+Event Ticket Booking System Incubyte Assessment.pdf
+
+11. Submission checklist
+Assessment deliverables
+0/15
+
+
+Fresh Git repository
+
+Created after receiving the assessment
+
+All 11 API endpoints
+
+Including authentication and authorization
+
+Persistent database
+
+Constraints, migrations and transactions
+
+Complete React frontend
+
+Responsive, Tailwind, customer and admin flows
+
+Genuine Red–Green–Refactor history
+
+Especially backend business logic
+
+Meaningful automated tests
+
+Including critical failure scenarios
+
+AI co-authorship trailers
+
+Every AI-assisted commit
+
+Complete AI chat history
+
+Original exports or share links in prompts/
+
+Comprehensive README
+
+Project description and setup instructions
+
+My AI Usage section
+
+Tools, usage and honest reflection
+
+Application screenshots
+
+Final application in action
+
+Test report
+
+Actual test suite results
+
+CI pipeline
+
+Recommended enhancement
+
+Live deployment
+
+Optional brownie points
+
+Public Git link or Git bundle
+
+Final submission
+12. Revised development roadmap
+Considering the actual assignment and the deadline, here's how I would structure our work.
+
+Phase    Work                                         Estimated effort
+0        Assignment analysis                          Current phase
+1        Specifications and acceptance criteria       1–2 hrs
+2        Architecture and technical decisions         1 hr
+3        Fresh repository and test setup              45 min
+4        Authentication and authorization TDD         2 hrs
+5        Event management and search TDD              2–3 hrs
+6        Booking and cancellation TDD                 3–4 hrs
+7        Frontend implementation and testing          4–5 hrs
+8        Quality audit and refactoring                1–2 hrs
+9        Documentation, CI and deployment             2 hrs
+10       Submission verification and understanding    2 hrs
+
+These are planning estimates, not guaranteed completion times.
+
+13. What will make our project stand out?
+I would concentrate on six differentiators:
+
+Concurrency-safe booking
+
+Prevents overselling even under simultaneous requests.
+Genuine TDD history
+
+Real failing tests, minimal implementations and meaningful refactoring.
+Engineering decision records
+
+Explain why we chose a solution over its alternatives.
+Thoughtful user experience
+
+Clear availability, instant feedback and useful error messages.
+Production-minded reliability
+
+Transactions, database constraints, authorization and CI.
+Complete AI transparency
+
+Honest, traceable AI-assisted engineering.
+We don't need Redis, Kafka, Kubernetes, microservices, payment gateways, AI chatbots or dozens of unnecessary features. Adding them without a demonstrated need contradicts their principle of quality with pragmatism.
+
+Where we go next
+Current progress
+Phase 0 — Assignment analysis
+
+Phase 1 — Spec-Driven Development
+Before coding, we will prepare the actual requirements, user stories, acceptance criteria, business invariants, API contracts, edge cases and a requirement-to-test mapping.
+
+For this project, I also want us to work differently with your coding agent. Instead of providing one massive implementation prompt, we'll give it small, controlled instructions for each TDD cycle and review the results before proceeding.
+
+Our goal is not just to build an impressive ticket booking application. Our goal is to demonstrate that we understand how to engineer one.
+
+generate me a file in which you will explain the problem statement with approach, architecture, tech tack with all comparison also add why all this over other other ?
+
+Worked for 3m 12s
+I've created a comprehensive Engineering Design Document for the Incubyte Event Ticket Booking System assessment, containing over 5,000 words across 16 sections.
+
+INCUBYTE_ENGINEERING_DESIGN.md
+
+Markdown · 16 sections · Repository-ready
+What's included
+Section                             Coverage
+1. Problem statement                Objectives, scope and success criteria
+2. Functional requirements          All 11 API endpoints and business rules
+3. Development approach             SDD, TDD and Red–Green–Refactor
+4. Technology stack                 Alternatives, advantages, disadvantages and selection rationale
+5. Architecture                     MVC vs modular monolith vs clean architecture vs microservices
+6. Database design                  Relationships, constraints, monetary precision and timestamps
+7. Critical engineering problems    Concurrent booking, double cancellation, transactions and data integrity
+8. API and security                 Authentication, authorization, validation and error handling
+9. Ambiguous requirements           Proposed decisions and their reasoning
+10. Testing strategy                Edge cases, integration tests and concurrency testing
+11. Product engineering             Performance, UX, cost and maintainability
+12. Execution roadmap               Development phases and completion criteria
+13. AI and Git policy               Mandatory transparency and co-authorship
+14. Submission checklist            All required deliverables
+15. Interview preparation           Defending technical and architectural decisions
+16. Sources and limitations         Requirements versus proposed decisions
+
+Recommended technology stack
+The document compares alternatives and explains why each recommendation fits this particular assignment.
+
+Component         Proposed choice
+Architecture      Feature-based modular monolith
+Language          TypeScript
+Backend           Node.js + Express
+Frontend          React + Vite + Tailwind
+Database          PostgreSQL
+ORM               Drizzle
+Validation        Zod
+Authentication    JWT
+Testing           Vitest + Supertest + React Testing Library
+CI                GitHub Actions
+
+I selected Markdown intentionally so you can place this document inside your repository's docs/ directory and provide it as context to your coding agent.
+
+The document distinguishes official Incubyte requirements from our proposed engineering decisions. No implementation, testing or deployment has been performed yet.
+
+Also, preserve this conversation as part of the mandatory AI chat history. The design document does not replace that requirement.
+
+Download INCUBYTE_ENGINEERING_DESIGN.md⁠
+
+
+INCUBYTE_ENGINEERING_DESIGN.md
+Document
+
+ClaudeDESIGN_REVIEW.md
+Document
+
+FINAL_DESIGN_REVIEW.pdf
+PDF
+act as senior system design architect who build secure, scalable and fault tolerance system without complexing it with good user experience, 
+the generated design file from you i gave to the claude and opencode, check both and review it throughly, we have to strictly follow the Event ticket booking system pdf, we have take very different approach then other people coz there are 1000+ people who got this assignment and most of them will use the ai tools so i want to be exception and not just making another AI slop system without knowing anything.
+Senior Architecture Review — Incubyte Event Ticket Booking System
+I've reviewed the original assessment, Claude's design review, and OpenCode's 29-page final design review.
+
+My verdict: I would approve the overall architecture, but I would not approve either document for implementation without corrections. Even OpenCode's consolidated design contains subtle concurrency bugs, contradictory requirements, security trade-offs and unnecessary restrictions that could cause problems during evaluation.
+
+This is actually an opportunity for us. Instead of accepting what three AI systems have suggested, we can demonstrate engineering judgment by identifying where those suggestions fail and designing tests that prove our corrections work.
+
+We don't need to use an unusual technology stack to differentiate ourselves. We need to build a system that behaves correctly in situations other candidates may not consider.
+
+1. Review of all three designs
+Dimension                   Original ChatGPT design    Claude review               OpenCode review
+Requirement analysis        Thorough                   Simplified                  Thorough
+Architecture                Appropriate                Appropriate                 Appropriate
+Decision-making             Too many open choices      Decisive                    Mostly decisive
+Concurrency                 Good foundation            Improved                    Detailed but contains gaps
+Security                    Good                       Some important omissions    Stronger but imperfect
+Fault handling              Incomplete                 Limited                     Detailed
+Scope management            Too broad                  Strong                      Some overengineering
+User experience             General                    Limited                     Functional
+Implementation readiness    Needs refinement           Needs corrections           Closest to ready
+
+These are qualitative assessments, not measured system results. OpenCode's numerical scorecard on page 3, including the proposed 9.5/10 merged-design rating, should not be treated as evidence of actual quality. No implementation has been tested yet.
+
+What Claude got right
+Claude's greatest contribution is pragmatism: selecting one solution rather than leaving every decision open.
+
+Its strongest recommendations are raw SQL, a single backend, consistent lock ordering, same-origin deployment, preserving booking history through foreign keys and real database integration tests. 
+ClaudeDESIGN_REVIEW.md
+
+What OpenCode got right
+OpenCode improved the design by considering database timeouts, test isolation, rollback testing, password hashing, connection management, monetary precision and uncertain booking outcomes after network failures. 
+FINAL_DESIGN_REVIEW.pdf
+
+However, adding more engineering concepts does not automatically produce a better system.
+
+I found several issues that neither review has completely resolved.
+
+2. Critical problems I found in the proposed designs
+These are the corrections I would make before allowing any coding agent to implement the system.
+
+Critical issue 1 — Cancellation can fail because of the seat limit
+Severity: Critical — business rule violation
+
+OpenCode proposes a maximum of 1,000,000 available seats, but explicitly recommends against adding a total capacity column. 
+FINAL_DESIGN_REVIEW.pdf
+ 
+FINAL_DESIGN_REVIEW.pdf
+
+Consider this example using a smaller limit of 100 seats.
+
+Simulate the proposed inventory design
+Initial
+Book 20
+Add 20
+Cancel
+Available
+120
+Booked
+0
+Total capacity
+120
+Cancellation fails because restoring 20 seats exceeds the available-seat limit.
+
+The PDF explicitly requires cancellation to restore tickets. A valid cancellation must not fail because the administrator previously added seats.
+
+My solution
+Introduce two inventory fields:
+
+capacity
+available_seats
+Enforce the invariant:
+
+0≤available_seats≤capacity
+0≤available_seats≤capacity
+And verify:
+
+capacity=available_seats+confirmed_tickets
+capacity=available_seats+confirmed_tickets
+Operation            Capacity    Available seats
+Create event         100         100
+Book 20 tickets      100         80
+Add 20 seats         120         100
+Cancel 20 tickets    120         120
+
+The capacity limit applies to total capacity, not merely currently available seats.
+
+This adds only one database field, but gives us a much stronger inventory model.
+
+This is not unnecessary complexity. It directly prevents a correctness bug introduced by the proposed limits.
+
+Critical issue 2 — The proposed clock check is still unsafe
+Severity: Critical — booking after event start
+
+Both Claude and OpenCode correctly identify why PostgreSQL's now() can be problematic inside a transaction.
+
+However, OpenCode proposes this query in its booking and cancellation algorithms:
+
+SELECT id,
+       starts_at > clock_timestamp() AS not_started
+FROM events
+WHERE id = $1
+FOR UPDATE;
+
+FINAL_DESIGN_REVIEW.pdf
+The document claims this checks eligibility after obtaining the lock. We should not rely on that assumption: expression evaluation can occur before a row-lock wait.
+
+
+My solution
+Separate acquiring the lock from checking the time.
+
+Step 1 — Lock the event.
+
+SELECT *
+FROM events
+WHERE id = $1
+FOR UPDATE;
+
+Step 2 — Once the lock is acquired, obtain the authoritative database time.
+
+SELECT clock_timestamp() AS current_time;
+
+Step 3 — Validate and perform the operation.
+
+Use that eligibility-check instant consistently for the operation and its booking timestamp.
+
+Our documented policy will be that eligibility is evaluated after acquiring the inventory lock, not when the HTTP request arrives or when the transaction begins.
+
+Test that demonstrates our reasoning
+Hold an event lock using one database connection, start a booking through a second connection, allow the event's start time to pass, and release the first lock.
+
+The booking must be rejected.
+
+This is a far more meaningful test than simply attempting to book yesterday's event.
+
+Critical issue 3 — A network failure can cause duplicate bookings
+Severity: High — data integrity and UX
+
+Both reviews recognize this problem, but recommend leaving idempotency as a documented limitation. 
+FINAL_DESIGN_REVIEW.pdf
+
+I would give this higher priority than several other proposed enhancements.
+
+
+Disabling the booking button does not solve this problem. Neither does a database transaction.
+
+A transaction protects one operation. It doesn't identify whether two requests represent the same user intention.
+
+Proposed solution — Optional idempotency key
+POST /api/events/:id/book
+Idempotency-Key: <unique-request-id>
+The frontend generates a unique identifier for a booking attempt.
+
+The backend stores it along with the booking, with a unique constraint on:
+
+user_id + idempotency_key
+We also need to handle a detail OpenCode's proposed implementation misses: reusing the same key with a different event or ticket quantity must return a conflict, not an unrelated existing booking.
+
+A valid replay returns the existing booking without decreasing inventory again.
+
+The header should remain optional so the exact request format specified by Incubyte continues to work:
+
+{ "tickets": 2 }
+
+Priority: Implement this after all mandatory booking behavior works. If we cannot implement and test it properly, document the limitation rather than claim exactly-once booking.
+
+Critical issue 4 — Both reviews invent requirements
+Severity: High — assessment compliance
+
+Our source of truth is the assessment PDF, not the AI-generated designs.
+
+Claude proposes several additional restrictions, some of which OpenCode criticizes but then includes in its own algorithms. 
+ClaudeDESIGN_REVIEW.md
+ 
+FINAL_DESIGN_REVIEW.pdf
+
+Requirement                 PDF says                               My decision
+Categories                  Examples such as concert and sports    Free-text categories with suggestions
+Past event creation         Not prohibited                         Allow it; past events remain unbookable
+Editing started events      Not prohibited                         Allow descriptive corrections
+Adding seats after start    Not prohibited                         Allow admin inventory changes, without enabling booking
+Editing available seats     Not explicitly restricted              Use the dedicated add-seats operation; document this policy
+Event deletion              Admin can delete events                Delete if no bookings exist; otherwise return a clear conflict
+Changing event date         Not restricted                         Protect existing bookings through a documented rescheduling policy
+
+For example, if a reviewer creates a past event through the API to test booking rejection, the system should let them exercise that business rule.
+
+Rejecting past event creation would introduce an unnecessary restriction that might prevent the reviewer from testing the intended behavior.
+
+My principle is:
+
+Enforce the specified business rules strictly. Introduce additional restrictions only when necessary for integrity, security or a clearly explained product decision.
+
+Critical issue 5 — Event deletion and historical data
+Claude and OpenCode both recommend using:
+
+ON DELETE RESTRICT
+
+I agree with this choice for the assessment.
+
+However, we must acknowledge that this means an event with even one cancelled booking cannot be hard-deleted.
+
+Approach             Problem
+Cascade delete       Destroys booking history
+Soft delete          Adds another event lifecycle state and filtering rules
+Restrict deletion    Preserves history but limits administrator actions
+
+I recommend restricted deletion with a helpful explanation in the UI.
+
+For example:
+
+This event has booking history and cannot be deleted. Its historical records must be preserved.
+
+Do not display raw foreign-key constraint errors.
+
+If a future product requirement introduces event cancellation or archival, we can extend the lifecycle then.
+
+Critical issue 6 — A hard list limit can violate the requirements
+OpenCode recommends limiting the upcoming events endpoint to 50 results. 
+FINAL_DESIGN_REVIEW.pdf
+
+However, the assessment explicitly requires viewing a list of all upcoming events.
+
+Returning only the first 50 without any mechanism to access the others is incomplete.
+
+My solution
+Support simple pagination.
+
+GET /api/events?limit=20&offset=0
+Response:
+
+{
+  "events": [],
+  "pagination": {
+    "limit": 20,
+    "offset": 0,
+    "hasMore": false
+  }
+}
+
+The frontend can use a simple Load more events button.
+
+Why offset pagination over cursor pagination?
+
+We are not managing millions of events. Offset pagination is easier to understand, implement and test. Cursor pagination would become worthwhile if we encounter demonstrated large-dataset performance problems.
+
+Critical issue 7 — Price changes between browsing and booking
+The reviews correctly preserve the historical total price.
+
+However, neither fully addresses the customer's perspective.
+
+Imagine a user sees a ticket priced at ₹500. They select two tickets. Before they confirm, an administrator changes the price to ₹800.
+
+The backend could correctly store ₹1,600 according to the assignment, but the customer expected ₹1,000.
+
+That is a technically valid operation with poor UX.
+
+Proposed solution
+The mandatory booking request remains unchanged. As an optional enhancement, the frontend can send the expected ticket price.
+
+If the current price differs, return a clear conflict and ask the user to confirm the new price.
+
+This is a useful product-minded enhancement, but it should not delay mandatory implementation.
+
+3. Final architecture recommendation
+I recommend a transactional modular monolith with feature-based organization.
+
+
+Why this architecture?
+Architecture                 Verdict       Reason
+Simple unstructured CRUD     Reject        Business logic becomes difficult to maintain
+Traditional MVC              Acceptable    Suitable but feature responsibilities can become scattered
+Modular monolith             Select        Clear boundaries without distributed-system complexity
+Hexagonal architecture       Defer         Useful for larger systems with multiple adapters
+Microservices                Reject        Distributed consistency and deployment overhead
+Event-driven architecture    Reject        Introduces eventual consistency without a demonstrated need
+
+The database is our consistency boundary. We do not need Redis, distributed locks or message queues to ensure ticket inventory remains correct.
+
+Proposed project structure
+event-ticket-booking/
+├── backend/
+│   ├── src/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── events/
+│   │   │   └── bookings/
+│   │   ├── middleware/
+│   │   ├── database/
+│   │   │   ├── pool.ts
+│   │   │   └── transaction.ts
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── migrations/
+│   └── tests/
+│       ├── unit/
+│       └── integration/
+├── frontend/
+│   ├── src/
+│   │   ├── features/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── lib/
+│   └── tests/
+├── docs/
+│   ├── specification.md
+│   ├── decisions.md
+│   ├── api.md
+│   └── test-report.md
+├── prompts/
+├── .github/workflows/
+├── docker-compose.yml
+└── README.md
+We should create files when they become necessary through development, not generate dozens of empty architecture files upfront.
+
+4. Final technology stack
+Component               Selected technology               Why
+Language                TypeScript                        Familiarity and type safety
+Runtime                 Node.js                           Suitable for I/O-heavy API applications
+Backend                 Express                           Lightweight and transparent
+Database                PostgreSQL                        Relational integrity and transactional concurrency
+Database access         pg — raw SQL                      Critical locking behavior stays visible
+Migrations              Versioned SQL files               Explicit and reproducible schema
+Validation              Zod                               Consistent runtime validation
+Authentication          JWT                               Meets token-based authentication requirement
+Password hashing        Argon2id                          Memory-hard password hashing
+Frontend                React + Vite                      Required React SPA with simple tooling
+Styling                 Tailwind CSS                      Mandatory
+Routing                 React Router                      Simple client-side navigation
+Server state            TanStack Query                    Fetching, invalidation and loading states
+Client state            React hooks/context               No need for Redux
+Backend testing         Vitest + Supertest                Test HTTP behavior and business logic
+Frontend testing        React Testing Library             Test behavior from the user's perspective
+CI                      GitHub Actions                    Reproducible automated verification
+Local infrastructure    PostgreSQL-only Docker Compose    Easy setup without containerizing everything
+
+Important technology decision — Raw SQL vs Drizzle
+Both reviews recommend moving from Drizzle to raw SQL.
+
+I agree, although not because Drizzle is inherently unsuitable. You've already used Drizzle in other projects, so unfamiliarity is not a particularly strong argument in your case.
+
+The real reason is that understanding database behavior is central to this assessment.
+
+Factor                       Raw SQL         Drizzle             Prisma
+Visibility of row locks      Excellent       Good                Less direct
+Type-safe queries            Manual          Excellent           Excellent
+Boilerplate for CRUD         More            Less                Less
+Migration tooling            Manual setup    Built-in tooling    Built-in tooling
+Interview explanation        Direct SQL      SQL plus ORM        ORM plus SQL
+Suitability for this kata    Very good       Very good           Good
+
+Using raw SQL means you will need to understand parameterized queries, connection pools, transactions and row locks.
+
+Those are precisely the concepts worth mastering for Incubyte.
+
+5. Our central engineering concept — Business invariants
+Instead of approaching this as eleven independent endpoints, we should approach it as a system with guarantees that must always remain true.
+
+This will drive our architecture and tests.
+
+ID        Invariant
+INV-01    Available seats never become negative
+INV-02    Available seats never exceed capacity
+INV-03    Available seats plus confirmed tickets equals capacity
+INV-04    Every successful booking belongs to an existing user and event
+INV-05    Booking totals remain unchanged after event price updates
+INV-06    A cancelled booking restores inventory exactly once
+INV-07    Booking and cancellation are disallowed at or after event start
+INV-08    Event codes remain unique
+INV-09    Users cannot access or cancel another user's bookings
+INV-10    Failed booking or cancellation operations leave no partial changes
+
+An invariant is simply a condition that must remain true regardless of how many requests arrive or in what order.
+
+Why this approach is better than ordinary CRUD
+Consider the following sequence.
+
+Inventory invariant simulator
+Capacity
+10
+Available
+10
+Confirmed
+0
+10
+
+Invariant holds: 10 + 0 = 10
+
+The simulator demonstrates the intended mathematical behavior, not actual database concurrency or a tested application.
+
+This is the kind of reasoning that we want reflected in the real automated tests.
+
+6. How we actually handle concurrency
+I recommend pessimistic row-level locking with PostgreSQL READ COMMITTED isolation.
+
+That sounds complicated, but the concept is simple.
+
+When a request wants to change an event's inventory, it locks that event record first. Other requests modifying the same event must wait until the current transaction finishes.
+
+Strategy                     Correctness                         Complexity    Decision
+Read-check-write             Unsafe                              Low           Reject
+JavaScript mutex             Unsafe across processes             Medium        Reject
+Atomic conditional update    Safe when correctly designed        Low           Valid alternative
+Row-level locking            Safe when consistently applied      Low–medium    Select
+Serializable transactions    Strong isolation                    Medium        Unnecessary here
+Redis distributed lock       Requires additional coordination    High          Reject
+
+I prefer row-level locking over conditional updates for this project because we have multiple operations affecting the same inventory: booking, cancellation, adding seats and updating event information.
+
+A consistent locking approach makes the business rules and error responses easier to reason about.
+
+Booking flow
+1
+
+Validate authentication and ticket quantity
+
+2
+
+Begin database transaction
+
+3
+
+Lock the event row
+
+4
+
+Check current database time and availability
+
+5
+
+Calculate total using current ticket price
+
+6
+
+Decrease available seats
+
+7
+
+Insert confirmed booking
+
+8
+
+Commit transaction
+
+9
+
+Return booking confirmation
+
+Any failure after the transaction begins triggers rollback, provided the transaction has not committed.
+
+Cancellation follows the same event-first lock ordering, then conditionally transitions the booking from confirmed to cancelled and restores seats.
+
+We should say consistent lock ordering reduces deadlock risk, not that deadlocks are impossible under every circumstance.
+
+7. Security architecture
+I would retain OpenCode's security recommendations, but simplify the implementation.
+
+Threat                              Defense
+SQL injection                       Parameterized SQL queries
+Password theft from database        Argon2id hashes
+Privilege escalation                Strict registration schema and server-side RBAC
+JWT forgery                         Strong secret, signature and algorithm verification
+Expired authentication              Token expiration and reauthentication
+Access to another user's booking    Ownership checks inside database queries
+XSS                                 React escaping, CSP and no unsafe HTML
+Brute-force login                   Basic authentication rate limiting
+Sensitive data exposure             Sanitized responses and logs
+Oversized requests                  Request body limit
+Credential leakage                  Environment variables and .gitignore
+
+Where should we store the JWT?
+OpenCode recommends sessionStorage. This is convenient but accessible to JavaScript, including malicious scripts injected through XSS.
+
+Storage            Benefit                                  Risk
+localStorage       Persistent login                         Persistent token theft through XSS
+sessionStorage     Survives refresh in the same tab         Token theft through XSS
+In-memory          No persistent browser storage            Login lost on reload; active XSS remains dangerous
+HttpOnly cookie    JavaScript cannot directly read token    Requires CSRF considerations
+
+My preferred choice is a short-lived JWT in an HttpOnly, Secure cookie, with appropriate SameSite and CSRF protection, given the same-origin architecture.
+
+For compatibility with API testing, the backend can also support the documented Bearer token authentication flow.
+
+If implementing both introduces unnecessary complexity, we should settle on Bearer authentication with sessionStorage and document the limitation.
+
+This is one decision I would validate during the authentication implementation rather than blindly follow either review.
+
+8. Fault tolerance — without unnecessary infrastructure
+A fault-tolerant design doesn't mean adding Kubernetes, message queues and distributed services.
+
+For this assessment, it means that when something fails, our data remains correct and the user receives a useful response.
+
+Failure scenario                      Expected behavior
+Database insert fails                 Roll back inventory changes
+Two people book the last ticket       Only one succeeds
+Two cancellation requests arrive      Seats restored once
+Database lock takes too long          Release resources and return a temporary failure
+Database is unavailable               Return 503 without exposing internal details
+Network response is lost              Reconcile booking status; idempotency if implemented
+Invalid authentication                Return 401
+Event deleted during booking          Either deletion or booking succeeds consistently
+Admin changes price during booking    Use a consistent price under the lock
+Server shuts down                     Drain requests within a bounded period and close connections
+
+My fault-tolerance priority
+Transactional correctness
+
+Concurrency safety
+
+Database constraints
+
+Connection and query timeouts
+
+Meaningful error handling
+
+Idempotent booking attempts
+
+Graceful shutdown and health check
+
+Advanced observability
+
+Automatic failover infrastructure
+
+Illustrative engineering priorities, not official assessment weights.
+We cannot claim high availability with a single PostgreSQL instance. We can claim data-integrity protections and graceful failure handling once those behaviors are actually implemented and tested.
+
+9. User experience — where most AI-generated submissions may fall short
+I would not build another generic event booking dashboard with purple gradients, excessive glassmorphism, unnecessary AI features and ten animated statistics cards.
+
+We should build a focused event discovery and booking experience.
+
+Product direction
+20 Modern Black and Orange Website Designs for Inspiration — Halo Lab
+Event discovery
+
+Strong typography, clear event information, date, venue, price and remaining availability. Filters should be easy to understand.
+
+7 ways FIXR can improve your attraction ticketing
+Booking experience
+
+Simple ticket quantity selection, transparent total pricing and clear confirmation. No fake checkout or payment gateway.
+
+UI UX CASE STUDY SUITMEDIA 2023. Create a platform where users can buy… | by Rizky Budiansyah | Medium
+My Bookings
+
+Separate confirmed and cancelled records, preserve original prices, and explain whether a booking is still cancellable.
+
+Event booking and management Web Dashboard by Hiruni Ramesha on Dribbble
+Admin console
+
+Practical event management with clear capacity, confirmed tickets and available inventory.
+
+UX behavior that demonstrates craftsmanship
+Situation                                Our response
+Last tickets sold while viewing event    Refresh availability and show a useful conflict
+Price changes during booking             Inform user before reconfirming, if price protection is implemented
+Event starts while page is open          Disable booking and cancellation actions
+Search returns nothing                   Explain that no events match and offer to clear filters
+Slow network                             Meaningful loading indicators
+Booking request pending                  Prevent duplicate button submissions
+Booking outcome uncertain                Ask user to check My Bookings rather than blindly retry
+Session expires                          Return to login and preserve navigation context
+Admin cannot delete event                Explain that booking history exists
+Mobile user                              Responsive layout, accessible controls and readable forms
+
+Avoid optimistic updates for booking inventory. We should wait for the authoritative server response because another user may have already purchased those seats.
+
+For data fetching, TanStack Query can help keep event lists and booking history synchronized after successful mutations without building our own server-state management framework.
+
+10. The testing strategy that will differentiate us
+Most basic submissions may include validation tests and tests verifying HTTP status codes. Those are important, but they do not independently establish system correctness.
+
+We should focus our additional effort on adversarial integration testing.
+
+Test scenario                                             What it proves
+20 simultaneous requests for 5 tickets                    No overselling
+Concurrent requests with different quantities             Inventory invariant holds
+Concurrent cancellation of one booking                    No double restoration
+Booking and add-seats simultaneously                      No lost updates
+Booking and event deletion simultaneously                 Referential integrity
+Duplicate event codes created concurrently                Database-enforced uniqueness
+Booking insert intentionally fails                        Real transaction rollback
+Cancellation fails after status update                    Status and inventory roll back
+Booking waits on lock until event starts                  Correct temporal eligibility
+Admin changes price during booking                        Consistent pricing
+Add-seats followed by cancellation near capacity limit    Cancellation remains valid
+User retries same idempotency key                         No duplicate booking, if implemented
+
+Example: ordinary test vs craftsmanship test
+An ordinary test checks:
+
+expect(response.status).toBe(201);
+
+A more meaningful test also checks the persisted state:
+
+expect(availableSeats + confirmedTickets)
+  .toBe(capacity);
+
+And:
+
+expect(availableSeats)
+  .toBeGreaterThanOrEqual(0);
+
+For failed operations, we verify that neither the booking records nor the inventory changed.
+
+Deterministic concurrency testing
+OpenCode suggests sending many requests through Promise.allSettled(). That's useful, but launching requests simultaneously doesn't guarantee that they reach the critical database operation simultaneously.
+
+We should combine two approaches:
+
+Contention tests: Multiple API requests compete for inventory.
+
+Controlled race tests: Independent database connections deliberately hold and release locks to reproduce specific timing conditions.
+
+The second approach gives us stronger evidence for particular race conditions.
+
+All destructive test setup must use a dedicated test database, never the development database.
+
+11. Our TDD implementation methodology
+We won't build the complete backend and then add tests afterward.
+
+Instead, each feature will evolve through small behavior-driven increments.
+
+Example: developing ticket booking
+1. Book one ticket successfully
+
+RED
+
+GREEN
+
+REFACTOR*
+
+2. Book multiple tickets
+
+RED
+
+GREEN
+
+REFACTOR*
+
+3. Reject invalid quantities
+
+RED
+
+GREEN
+
+REFACTOR*
+
+4. Reject insufficient availability
+
+RED
+
+GREEN
+
+REFACTOR*
+
+5. Reject started events
+
+RED
+
+GREEN
+
+REFACTOR*
+
+6. Preserve original booking prices
+
+RED
+
+GREEN
+
+REFACTOR*
+
+7. Prevent concurrent overselling
+
+RED
+
+GREEN
+
+REFACTOR*
+
+8. Roll back failed booking inserts
+
+RED
+
+GREEN
+
+REFACTOR*
+
+*Refactor when there is a genuine improvement to make. Do not manufacture changes merely to create a commit.
+We should explicitly observe the expected test failure before writing the corresponding implementation.
+
+The assessment requires a visible Red–Green–Refactor pattern in the actual commit history. 
+Event Ticket Booking System Incubyte Assessment.pdf
+
+12. What we should NOT build
+This is equally important to our architecture.
+
+Technology or feature                Why not now
+Microservices                        Distributed consistency problem
+Redis                                PostgreSQL is sufficient for authoritative inventory
+Kafka / RabbitMQ                     No asynchronous workflow requirement
+Kubernetes                           Excessive operational complexity
+Payment gateway                      Not requested
+Seat selection maps                  Only ticket quantities are required
+Recommendation engine                Unnecessary
+AI chatbot                           No user requirement
+WebSocket live seat counts           Ordinary refetching is sufficient
+Custom design system                 Too much effort for this scope
+Full Clean Architecture framework    Unnecessary abstractions
+Elasticsearch                        PostgreSQL search is sufficient
+Complex CI/CD infrastructure         A minimal verification pipeline is enough
+
+A good system architect should know what not to build.
+
+13. How we prevent AI slop in our own workflow
+I suggest we adopt a strict development protocol.
+
+Quality gate for each development task
+0/9
+
+I understand the requirement before requesting code.
+
+I can explain why we selected this approach.
+
+I reviewed the test before implementation.
+
+I observed the test fail for the intended reason.
+
+I understand the implementation and its dependencies.
+
+I verified the complete test suite passes.
+
+I reviewed changes for security and edge cases.
+
+I included all AI co-authorship trailers.
+
+I preserved the original AI conversation.
+We shouldn't ask Claude, OpenCode or Codex to implement an entire feature without controlled checkpoints.
+
+Instead, the workflow is:
+
+Understand → Discuss alternatives → Write specification → Review test → Run RED → Implement → Run GREEN → Refactor → Explain → Commit.
+
+I also want you to personally practise the core booking algorithm without AI assistance. Even if a coding agent helps implement it, you must be able to reproduce the reasoning yourself during the craft round.
+
+14. What makes our approach different?
+Typical rushed submission        Our intended submission
+Endpoint-first development       Invariant-first development
+AI generates complete project    Controlled AI-assisted TDD
+Tests added afterward            Genuine failing tests first
+Happy-path CRUD tests            Concurrency and failure tests
+Generic architecture diagram     Explicit decisions and trade-offs
+Feature-heavy dashboard          Focused, thoughtful UX
+Claims production readiness      Honest guarantees and limitations
+AI accepted without review       AI mistakes identified and corrected
+
+We don't actually know what the other 1,000+ candidates will submit. But this strategy gives us concrete technical evidence instead of relying on assumptions about our competition.
+
+15. Final execution priority
+We now have approximately 52 hours until the December 13 deadline at 10 PM. That is calendar time, not available working time.
+
+We have already spent substantial time reviewing architecture. We should stop generating increasingly large design reviews.
+
+P0 — Mandatory
+All 11 endpoints, required frontend screens, persistent database, authentication, business rules, genuine TDD, meaningful tests, AI transparency and submission documentation.
+P1 — Engineering differentiators
+Concurrency safety, capacity invariant, real rollback tests, temporal correctness, secure authorization, thoughtful UX, database timeouts and reproducible CI.
+P2 — Valuable enhancements
+Idempotency, price-change protection, health check, graceful shutdown and live deployment.
+P3 — Do not implement
+Unrequested infrastructure, complex architecture patterns and unrelated features.
+16. Final architecture decisions
+Here is what I would sign off on as the current architectural direction.
+
+Decision                   Final recommendation
+Development methodology    Spec-Driven Development + genuine TDD
+Architecture               Feature-based modular monolith
+Design principle           Invariant-first engineering
+Database                   PostgreSQL
+Database access            Parameterized raw SQL
+Concurrency                Event-first row-level locking
+Isolation                  READ COMMITTED
+Inventory model            Capacity + available seats
+Time source                Database clock after lock acquisition
+Money                      Integer minor units
+Event categories           Normalized free text
+Deletion                   Restrict when booking history exists
+Search                     Parameterized SQL with pagination
+Authentication             JWT with backend role verification
+Frontend                   React, Tailwind, Vite
+Server-state management    TanStack Query
+Testing                    Real PostgreSQL + unit + integration + controlled race tests
+Deployment model           Same-origin application
+AI policy                  Complete, transparent and traceable
+
+The additional capacity field, pagination, event-editing policies, currency representation and optional idempotency mechanism are our proposed engineering decisions, not explicit Incubyte requirements.
+
+My final verdict
+I would not discard Claude's or OpenCode's reviews. I would merge their strongest recommendations, correct the issues identified above and freeze the architecture.
+
+However, this remains a design-level review. No implementation, concurrency experiments, security tests or performance benchmarks have been executed. Those are necessary before claiming the system provides any of these guarantees.
+
+The next document should be a concise, authoritative implementation specification — not another broad research report.
+
+It should contain the final business rules, acceptance criteria, API contracts, data model, invariants and a TDD implementation sequence.
+
+After that, we start building.
+
+Our competitive advantage should be that every important technical decision has a reason, every critical business guarantee has a test, and you can explain both without needing an AI tool in the interview.
+
+one thing i want to deploy this project also, i have cloudflare free and supabase for postgresql also compare it with neon.
+Since you want to deploy the application, we should account for deployment before finalizing the architecture, rather than treating it as an afterthought.
+
+You already have Cloudflare and Supabase, so ideally we should aim for:
+
+₹0 infrastructure cost for the assessment.
+
+A publicly accessible application.
+
+Real PostgreSQL transactions and row-level locking.
+
+Secure communication between frontend, backend and database.
+
+Minimal deployment complexity.
+
+No major architectural changes between local development and production.
+
+The important distinction is that Cloudflare is our potential application hosting platform, whereas Supabase and Neon are our potential database providers.
+
+1. Supabase vs Neon — PostgreSQL comparison
+Based on the current free-tier offerings as of December 2026:
+
+Supabase Changelog & Updates
+Supabase
+₹0/month
+Database storage
+500 MB
+Free projects
+2 projects
+
+Infrastructure
+Shared PostgreSQL compute
+
+Inactivity
+Project may pause after 7 days
+
+Cloudflare D1 vs Neon vs Supabase
+Neon
+₹0/month
+Database storage
+1 GB
+Free projects
+100 projects
+
+Infrastructure
+Autoscaling PostgreSQL compute
+
+Inactivity
+Compute sleeps and wakes on demand
+
+
+Supabase
++3
+Feature                   Supabase                            Neon
+Standard PostgreSQL       Yes                                 Yes
+ACID transactions         Yes                                 Yes
+Row-level locking         Yes                                 Yes
+Raw SQL                   Yes                                 Yes
+node-postgres support     Yes                                 Yes
+Connection pooling        Supavisor                           PgBouncer
+Free compute              Shared compute                      100 CU-hours/month/project
+Autoscaling compute       Not on standard free instance       Up to 2 CU
+Database branching        Available with plan restrictions    10 branches per free project
+Cold start                Normally warm while active          After 5 minutes of inactivity
+Extended inactivity       Project may require restoration     Automatically wakes on connection, within quota
+Cloudflare integration    Supported                           Supported
+Database-only use case    Good                                Excellent
+Existing familiarity      Higher for you                      New provider
+
+Sources: Supabase pricing · Neon free plan
+
+Why I prefer Neon for this assignment
+The biggest reason is not storage or scalability. It's reviewer availability.
+
+Incubyte mentioned a hiring timeline of 10–15 days. Imagine a reviewer opens your deployed application ten days after submission.
+
+Supabase free project
+
+Deploy
+
+7 days idle
+
+May pause
+
+Reviewer may encounter an unavailable database until it is restored.
+Neon free project
+
+Deploy
+
+Compute sleeps
+
+Auto wake
+
+Incoming database connections restart the compute, provided free-tier quotas remain available.
+Supabase confirms that free projects with insufficient activity over seven days can be paused. Neon instead offers scale-to-zero compute with automatic wake-up. 
+
+Supabase Docs
++1
+
+Neon's database branching could also help separate development, staging and demo environments.
+
+Winner for this particular project: Neon.
+
+Neither provider inherently makes our booking algorithm more correct. That depends on our SQL, transactions, constraints and tests.
+
+2. Can we deploy everything on Cloudflare?
+Yes, Cloudflare now officially supports Express.js applications on Workers through its Node.js compatibility layer. 
+
+Cloudflare Workers docs
+
+However, I found an important limitation for our architecture.
+
+Workers Free
+100,000
+Requests per day
+Workers Free
+10 ms
+CPU time per invocation
+
+Cloudflare Workers docs
+The request allowance is more than enough. The CPU limit is our concern.
+
+We are planning to use Argon2id for secure password hashing. Password hashing is deliberately computationally expensive, and native Node.js dependencies can also present compatibility issues in Workers.
+
+We should not weaken password hashing just to fit a free hosting plan.
+
+Cloudflare Workers also has a different database connection lifecycle from a traditional Node.js server.
+
+Consequently, our existing connection pooling, graceful shutdown and authentication design would require deployment-specific adaptations.
+
+3. Deployment architecture options
+Option A — Everything on Cloudflare
+
+Serverless application architecture
+Advantages: Global edge network, same-origin application, managed infrastructure, automatic scaling and no conventional web server cold start.
+
+Disadvantages: Worker runtime limitations, password hashing compatibility, different connection management and additional deployment testing.
+
+Cloudflare Hyperdrive supports both Neon and Supabase and maintains connections for PostgreSQL transactions. 
+
+Cloudflare Workers docs
++2
+
+Verdict: Technically interesting, but risky with our assessment deadline.
+
+Option B — Cloudflare frontend + Render backend + Neon
+
+Advantages: Uses your existing Cloudflare account, supports traditional Node.js dependencies and allows independent frontend/backend deployments.
+
+Disadvantages: CORS configuration, multiple deployment services and backend cold starts.
+
+Render's free web services spin down after 15 minutes of inactivity. 
+
+Render Docs
+
+Verdict: Good, but it introduces additional configuration that we don't necessarily need.
+
+Option C — Render full-stack application + Neon
+
+Same-origin deployment with a conventional Node.js runtime.
+Express serves both the REST API and the compiled React frontend.
+
+Advantages: One deployment, no CORS complexity, native Node.js runtime, easier debugging and minimal differences between local development and hosted execution.
+
+Disadvantage: The entire application experiences Render's free-tier cold start.
+
+Verdict: My preferred architecture for this assessment.
+
+4. Overall deployment comparison
+Factor                      Cloudflare Workers + Neon      Cloudflare Pages + Render + Neon    Render + Neon
+Cost within free limits     ₹0                             ₹0                                  ₹0
+Hosting services            2                              3                                   2
+Node.js compatibility       Partial compatibility layer    Native runtime                      Native runtime
+Password hashing            Requires verification          Supported                           Supported
+CORS complexity             None                           Additional configuration            None
+Existing backend design     Adaptations needed             Preserved                           Preserved
+Global frontend delivery    Excellent                      Excellent                           Standard
+Cold starts                 Database                       Backend + database                  Application + database
+Deployment complexity       Medium–high                    Medium                              Low
+Deadline risk               Higher                         Moderate                            Lower
+My preference               Experimental                   Alternative                         Recommended
+
+5. Database environments
+Regardless of hosting provider, we should maintain separate environments.
+
+Local development
+
+PostgreSQL running locally through Docker Compose or your installed PostgreSQL instance.
+
+Automated testing
+
+Dedicated PostgreSQL test database. Real transactions, isolated data and concurrency tests.
+
+GitHub Actions
+
+Temporary PostgreSQL service for automated testing on every relevant push.
+
+Public demo
+
+Neon PostgreSQL with controlled seed data and independent production credentials.
+
+Never run destructive integration tests against the deployed demo database.
+
+6. Deployment security and reliability
+There are several additional things we need to consider because reviewers will access a publicly available application.
+
+Concern                           Solution
+Database credentials              Server-side environment variables
+Database connection               TLS with certificate verification
+Database privileges               Dedicated application role
+Database connection exhaustion    Bounded connection pool
+Schema changes                    Versioned SQL migrations
+Authentication                    Strong JWT secret and secure password hashes
+Demo accounts                     Synthetic data only
+Admin access                      Isolated demo credentials, no personal credentials
+Cold starts                       Clear loading and retry states
+Event expiry                      Seed future events that remain relevant during evaluation
+Failed deployment                 Preserve previously working build where hosting supports it
+Booking retries                   No blind automatic retry of mutations
+
+The last few points are especially important. Imagine the application works perfectly today but all seeded events have expired when the recruiter opens it next week.
+
+We need a demo that remains useful throughout the evaluation period.
+
+7. CI/CD pipeline
+1
+
+Push to GitHub
+
+Actual TDD commits
+2
+
+Install dependencies
+
+Reproducible npm ci
+3
+
+Start test PostgreSQL
+
+Isolated database
+4
+
+Run migrations
+
+Verify schema setup
+5
+
+Lint and type-check
+
+Static quality checks
+6
+
+Run automated tests
+
+Unit, integration and concurrency
+7
+
+Build application
+
+Frontend and backend
+8
+
+Deploy verified main branch
+
+Render + Neon
+9
+
+Smoke test deployment
+
+Verify critical hosted flows
+Deployment should happen only from a verified passing revision. Intermediate RED commits are valuable evidence of TDD but should never automatically replace the working public demo.
+
+8. Final recommended infrastructure
+Proposed deployment stack
+₹0 target
+Application hosting    Render Free
+Database hosting       Neon Free
+Frontend               React static build served by Express
+Backend                Node.js + Express + TypeScript
+Database access        pg + parameterized raw SQL
+Local database         PostgreSQL + Docker Compose
+Source control         GitHub
+CI/CD                  GitHub Actions
+Cloudflare             Optional DNS / CDN if using your own domain
+
+Official platforms:
+
+Neon Console
+
+Render Dashboard
+
+Cloudflare Dashboard
+
+Supabase Dashboard
+
+Final architectural decision
+I would select Neon + Render, while retaining Cloudflare as an optional infrastructure component.
+
+We shouldn't use Cloudflare Workers merely because we already have a Cloudflare account. The deployment environment should support our application architecture, rather than force us to compromise it.
+
+Using conventional PostgreSQL and the pg driver also means we aren't locked into Neon. We can switch to Supabase or another PostgreSQL provider by configuring the connection and running our migrations.
+
+Limitations: Both proposed free-tier services can experience cold starts, quotas and downtime. This is a deployment suitable for an assessment demonstration, not a guaranteed high-availability production environment. I have verified the documented platform capabilities, but haven't yet tested our application's deployment or measured its performance.
