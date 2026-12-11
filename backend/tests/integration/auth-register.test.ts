@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { verify } from 'argon2';
-import type { Pool } from 'pg';
 import request from 'supertest';
 import { afterAll, expect, test } from 'vitest';
 import { createApp } from '../../src/app.js';
@@ -8,11 +7,7 @@ import { createDatabasePool } from '../../src/database/pool.js';
 import { getIntegrationDatabaseConfig } from '../helpers/test-database.js';
 
 const pool = createDatabasePool(getIntegrationDatabaseConfig());
-// Declare the pool dependency planned for registration while the app still serves health only.
-const createAppWithDatabase: (options: {
-  pool: Pool;
-}) => ReturnType<typeof createApp> = createApp;
-const api = request(createAppWithDatabase({ pool }));
+const api = request(createApp({ pool }));
 const validPassword = 'Fixture passphrase for ticket registration';
 
 afterAll(() => pool.end());
@@ -50,7 +45,9 @@ test('registers a user and returns the persisted public identity', async () => {
     .expect('Content-Type', /json/);
 
   const user = await registeredUser(email);
-  expect(response.body.user).toMatchObject({ id: user.id, email });
+  expect(response.body).toEqual({
+    user: { id: user.id, email, role: 'customer' },
+  });
 });
 
 test('trims and lowercases the email before storing and returning it', async () => {
@@ -120,6 +117,8 @@ test('rejects a request without a password', async () => {
 test.each([
   { kind: 'empty', password: '' },
   { kind: 'too short', password: 'abc' },
+  { kind: 'seven characters', password: 'abcdefg' },
+  { kind: '129 characters', password: 'a'.repeat(129) },
   { kind: 'not a string', password: 1234567890 },
 ])('rejects a password that is $kind', async ({ password }) => {
   const email = uniqueEmail();
@@ -127,6 +126,27 @@ test.each([
   await register({ email, password }).expect(400);
 
   expect(await usersWithEmail(email)).toEqual([]);
+});
+
+test.each([
+  { length: 8, password: 'abcdefgh' },
+  { length: 128, password: '🎟'.repeat(128) },
+])('accepts a password of $length characters', async ({ password }) => {
+  const email = uniqueEmail();
+  await register({ email, password }).expect(201);
+  const user = await registeredUser(email);
+  await expect(verify(user.password_hash, password)).resolves.toBe(true);
+});
+
+test('rejects malformed JSON without echoing its contents', async () => {
+  const response = await api
+    .post('/api/auth/register')
+    .set('Content-Type', 'application/json')
+    .send(`{"password":"${validPassword}`)
+    .expect(400)
+    .expect('Content-Type', /json/);
+
+  expect(response.text).not.toContain(validPassword);
 });
 
 test('stores verifiable Argon2id hashes with distinct salts for the same password', async () => {
@@ -140,6 +160,8 @@ test('stores verifiable Argon2id hashes with distinct salts for the same passwor
   const second = await registeredUser(secondEmail);
   expect(first.password_hash).toMatch(/^\$argon2id\$/);
   expect(second.password_hash).toMatch(/^\$argon2id\$/);
+  expect(first.password_hash).toContain('$m=19456,t=2,p=1$');
+  expect(second.password_hash).toContain('$m=19456,t=2,p=1$');
   expect(first.password_hash.split('$')[4]).not.toBe(
     second.password_hash.split('$')[4],
   );

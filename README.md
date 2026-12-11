@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-Software Craftsperson Internship assessment for Incubyte. The project has an API liveness endpoint, a React shell, and a PostgreSQL schema for users, events, and bookings. Authentication, business workflows, the finished UI, and deployment are pending.
+Software Craftsperson Internship assessment for Incubyte. The project has an API liveness endpoint, customer registration, a React shell, and a PostgreSQL schema for users, events, and bookings. Login, business workflows, the finished UI, and deployment are pending.
 
 ## Stack and prerequisites
 
@@ -45,9 +45,12 @@ If a schema already has application tables and no recorded history, the runner r
 
 ## Run the backend
 
+Start the development database and set `DATABASE_URL` in `backend/.env` using `backend/.env.example` as a guide.
+
 ```sh
 cd backend
 npm ci
+npm run migrate
 npm run dev
 ```
 
@@ -72,7 +75,7 @@ Open [the development frontend](http://127.0.0.1:5173). The dev server forwards 
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Root `.env`         | Local development database settings                           |
 | `POSTGRES_TEST_PASSWORD`, `POSTGRES_TEST_PORT`        | Root `.env`         | Isolated PostgreSQL test service settings                     |
 | `PORT`                                                | `backend/.env`      | Local HTTP port, default `3000`                               |
-| `DATABASE_URL`                                        | `backend/.env`      | Development PostgreSQL connection used by `npm run migrate`   |
+| `DATABASE_URL`                                        | `backend/.env`      | Development PostgreSQL connection for the API and migrations  |
 | `TEST_DATABASE_URL`                                   | `backend/.env.test` | Explicit connection for PostgreSQL integration tests          |
 | `API_PROXY_TARGET`                                    | `frontend/.env`     | Vite proxy target. Match the backend port if you override it. |
 
