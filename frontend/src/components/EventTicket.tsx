@@ -1,34 +1,30 @@
 import type { ProgrammeEvent } from '../lib/api';
 
-const numbers = new Intl.NumberFormat('en-IN');
-function price(paise: number) {
-  const fraction = paise % 100;
-  return (
-    '₹' +
-    numbers.format(Math.trunc(paise / 100)) +
-    (fraction ? '.' + String(fraction).padStart(2, '0') : '')
-  );
-}
-function ist(options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat('en-IN', {
-    ...options,
-    timeZone: 'Asia/Kolkata',
-  });
-}
+import { numbers, price, ist } from '../lib/format';
+import { Artwork, theme } from './Artwork';
 const weekday = ist({ weekday: 'short' });
 const day = ist({ day: '2-digit' });
 const month = ist({ month: 'short', year: 'numeric' });
 const hour = ist({ hour: 'numeric', minute: '2-digit', hour12: true });
 
-export function EventTicket({ event }: { event: ProgrammeEvent }) {
+export function EventTicket({
+  event,
+  book,
+  disabled,
+}: {
+  event: ProgrammeEvent;
+  book: () => void;
+  disabled: boolean;
+}) {
   const start = new Date(event.startsAt);
   const soldOut = event.availableSeats === 0;
   return (
-    <article className="ticket">
+    <article className={'ticket ' + theme(event.category)}>
       <time className="date meta" dateTime={event.startsAt}>
         <span>{weekday.format(start)}</span>
         <strong>{day.format(start)}</strong>
         <span>{month.format(start)}</span>
+        <Artwork category={event.category} />
       </time>
       <div className="details">
         <div className="meta">{event.category}</div>
@@ -45,12 +41,18 @@ export function EventTicket({ event }: { event: ProgrammeEvent }) {
           {numbers.format(event.capacity)} left
         </div>
       </div>
+      <Artwork category={event.category} />
       <div className="stub">
         <strong>{price(event.ticketPriceMinor)}</strong>
-        <div className="serial">
-          <div className="bars" aria-hidden="true" />
-          No. {event.eventCode}
-        </div>
+        <div className="serial">No. {event.eventCode}</div>
+        <button
+          className="primary"
+          disabled={soldOut || disabled || start.getTime() <= Date.now()}
+          onClick={book}
+          aria-label={'Book ' + event.name}
+        >
+          Book <span aria-hidden="true">↗</span>
+        </button>
       </div>
     </article>
   );

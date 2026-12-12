@@ -16,7 +16,14 @@ export function App() {
     }
   }, [page]);
   const navigate = useCallback((path: string) => {
-    history.replaceState(null, '', path);
+    history.replaceState(
+      null,
+      '',
+      path +
+        (path === '/events' && location.pathname === '/events'
+          ? location.search
+          : ''),
+    );
     setPage(path);
   }, []);
   const endSession = useCallback(
@@ -36,6 +43,21 @@ export function App() {
     return () => clearTimeout(timer);
   }, [session, endSession]);
 
+  const archive = page === '/bookings';
+  function link(path: string, label: string) {
+    return (
+      <a
+        href={path}
+        aria-current={page === path ? 'page' : undefined}
+        onClick={(e) => {
+          e.preventDefault();
+          navigate(path);
+        }}
+      >
+        {label}
+      </a>
+    );
+  }
   return (
     <div className="frame">
       <header className="mast flex items-center justify-between">
@@ -52,16 +74,27 @@ export function App() {
           COUNTERFOIL
         </div>
         {session ? (
-          <button className="text-action" onClick={() => endSession(false)}>
-            Sign out <span aria-hidden="true">↗</span>
-          </button>
+          <>
+            <nav aria-label="Customer">
+              {link('/events', 'Events')}
+              {link('/bookings', 'My Bookings')}
+            </nav>
+            <button className="text-action" onClick={() => endSession(false)}>
+              Sign out <span aria-hidden="true">↗</span>
+            </button>
+          </>
         ) : (
           <span className="meta">The box office</span>
         )}
       </header>
       <main ref={main}>
         {session ? (
-          <Programme session={session} endSession={endSession} />
+          <Programme
+            archive={archive}
+            openArchive={() => navigate('/bookings')}
+            session={session}
+            endSession={endSession}
+          />
         ) : (
           <>
             <h1 className="sr-only">Event Ticket Booking System</h1>

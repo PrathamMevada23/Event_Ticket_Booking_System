@@ -1,11 +1,21 @@
 export class ApiError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly reason?: string,
+  ) {
     super('Request failed');
   }
 }
 
 async function request(
-  path: '/auth/login' | '/auth/register' | '/events',
+  path:
+    | '/auth/login'
+    | '/auth/register'
+    | '/events'
+    | `/events/search?${string}`
+    | '/bookings/me'
+    | `/events/${string}/book`
+    | `/bookings/${string}/cancel`,
   options: RequestInit,
 ): Promise<unknown> {
   const response = await fetch('/api' + path, {
@@ -18,7 +28,13 @@ async function request(
       ...(options.signal ? [options.signal] : []),
     ]),
   });
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    throw new ApiError(
+      response.status,
+      object(body) && typeof body.error === 'string' ? body.error : undefined,
+    );
+  }
   return response.json();
 }
 
@@ -110,8 +126,9 @@ function validEvent(value: unknown): value is ProgrammeEvent {
 export async function getEvents(
   token: string,
   signal: AbortSignal,
+  query = '',
 ): Promise<ProgrammeEvent[]> {
-  const data = await request('/events', {
+  const data = await request(query ? `/events/search?${query}` : '/events', {
     signal,
     headers: { Authorization: 'Bearer ' + token },
   });
@@ -122,4 +139,89 @@ export async function getEvents(
   )
     throw new Error('Invalid programme');
   return data.events;
+}
+
+export type Booking = {
+  id: string;
+  eventId: string;
+  tickets: number;
+  totalPriceMinor: string;
+  bookedAt: string;
+  status: 'confirmed' | 'cancelled';
+  cancelledAt: string | null;
+};
+
+function timestamp(value: unknown) {
+  return (
+    typeof value === 'string' &&
+    value.endsWith('Z') &&
+    Number.isFinite(Date.parse(value))
+  );
+}
+function validBooking(value: unknown): value is Booking {
+  return (
+    object(value) &&
+    typeof value.id === 'string' &&
+    typeof value.eventId === 'string' &&
+    count(value.tickets) &&
+    value.tickets > 0 &&
+    typeof value.totalPriceMinor === 'string' &&
+    /^\d{1,19}$/.test(value.totalPriceMinor) &&
+    timestamp(value.bookedAt) &&
+    ((value.status === 'confirmed' && value.cancelledAt === null) ||
+      (value.status === 'cancelled' && timestamp(value.cancelledAt)))
+  );
+}
+
+export async function getBookings(
+  token: string,
+  signal: AbortSignal,
+): Promise<Booking[]> {
+  const data = await request('/bookings/me', {
+    signal,
+    headers: { Authorization: 'Bearer ' + token },
+  });
+  if (
+    !object(data) ||
+    !Array.isArray(data.bookings) ||
+    !data.bookings.every(validBooking)
+  )
+    throw new Error('Invalid history');
+  return data.bookings;
+}
+
+export type Operation =
+  { eventId: string; tickets: number } | { bookingId: string };
+export async function changeBooking(
+  token: string,
+  signal: AbortSignal,
+  operation: Operation,
+) {
+  const book = 'eventId' in operation;
+  const data = await request(
+    book
+      ? `/events/${encodeURIComponent(operation.eventId)}/book`
+      : `/bookings/${encodeURIComponent(operation.bookingId)}/cancel`,
+    {
+      signal,
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        ...(book ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: book ? JSON.stringify({ tickets: operation.tickets }) : undefined,
+    },
+  );
+  if (!object(data) || !validBooking(data.booking))
+    throw new Error('Invalid booking');
+  const result = data.booking;
+  if (
+    book
+      ? result.status !== 'confirmed' ||
+        result.eventId !== operation.eventId ||
+        result.tickets !== operation.tickets
+      : result.status !== 'cancelled' || result.id !== operation.bookingId
+  )
+    throw new Error('Unexpected booking');
+  return result;
 }

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './customer.css';
 
 @font-face {
   font-family: Bricolage;
