@@ -76,9 +76,11 @@ export async function lockEvent(
 ) {
   const { rows } = await client.query<{
     capacity: number;
+    availableSeats: number;
+    ticketPriceMinor: number;
     startsAtChanged: boolean;
   }>(
-    `SELECT capacity,
+    `SELECT capacity, available_seats AS "availableSeats", ticket_price_minor AS "ticketPriceMinor",
             ($2::timestamptz IS NOT NULL AND starts_at <> $2::timestamptz) AS "startsAtChanged"
      FROM events WHERE id = $1 FOR UPDATE`,
     [id, startsAt],

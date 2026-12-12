@@ -384,6 +384,35 @@ test('returns exactly the caller’s confirmed and cancelled bookings', async ()
   await expectInventory(eventId, 10, 7);
 });
 
+test('orders My Bookings by bookedAt descending and ID ascending for tied timestamps', async () => {
+  const user = await seedAccount('customer');
+  const eventId = await seedEvent();
+  const first = await seedBooking(eventId, user, 1);
+  const second = await seedBooking(eventId, user, 1);
+  const newest = await seedBooking(eventId, user, 1);
+  await fixtures.query(
+    `UPDATE bookings
+     SET booked_at = CASE WHEN id = $1 THEN CURRENT_TIMESTAMP
+                          ELSE CURRENT_TIMESTAMP - INTERVAL '1 day' END
+     WHERE id = ANY($2::uuid[])`,
+    [newest, [first, second, newest]],
+  );
+
+  const response = await firstApi
+    .get('/api/bookings/me')
+    .set('Authorization', `Bearer ${user.token}`)
+    .expect(200);
+  expect(response.body.bookings.map(({ id }: { id: string }) => id)).toEqual([
+    newest,
+    ...[first, second].sort(),
+  ]);
+});
+
+test('rejects malformed IDs in booking and cancellation requests', async () => {
+  expectJsonError(await book('invalid-uuid', 1).expect(400));
+  expectJsonError(await cancel('invalid-uuid').expect(400));
+});
+
 async function runInEventLockOrder(
   eventId: string,
   calls: (() => Test)[],
