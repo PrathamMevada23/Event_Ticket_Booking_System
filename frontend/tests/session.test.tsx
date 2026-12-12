@@ -1,3 +1,11 @@
+import {
+  anonymous,
+  browserApi,
+  identity,
+  registration,
+  login,
+  sessionPath,
+} from './browser-session';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from '../src/App';
@@ -19,23 +27,43 @@ function submit() {
   );
 }
 
-test('registration returns customers to sign in without granting a session', async () => {
-  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
-    const body = JSON.parse(String(init.body));
-    if (url !== '/api/auth/register' || 'role' in body)
-      return new Response(null, { status: 400 });
-    return Response.json(
-      {
-        user: { id: crypto.randomUUID(), email: body.email, role: 'customer' },
-      },
-      { status: 201 },
-    );
+test('registration signs in the new customer once and opens Events without submitting a role', async () => {
+  const session = identity();
+  let signedIn = false;
+  const calls = browserApi((path) => {
+    if (path === sessionPath)
+      return signedIn ? Response.json(session) : anonymous();
+    if (path === registration)
+      return Response.json(
+        { user: { ...session.user, email: 'visitor@example.test' } },
+        { status: 201 },
+      );
+    if (path === login) {
+      signedIn = true;
+      return new Response(null, { status: 204 });
+    }
+    if (path === '/api/events') return Response.json({ events: [] });
+    return anonymous();
   });
   render(<App />);
-  fireEvent.click(screen.getByRole('link', { name: /create account/i }));
+  fireEvent.click(await screen.findByRole('link', { name: /create account/i }));
   submit();
-  expect(await screen.findByText(/account created/i)).toBeTruthy();
-  expect(screen.getByRole('button', { name: /sign in/i })).toBeTruthy();
+  await screen.findByRole('heading', { name: /upcoming events/i });
+  expect(location.pathname + location.search).toBe('/events');
+  const posts = calls.filter((request) => request.method === 'POST');
+  expect(posts.map((request) => new URL(request.url).pathname)).toEqual([
+    registration,
+    login,
+  ]);
+  const body = await posts[0].json();
+  expect(body).toEqual({
+    email: 'visitor@example.test',
+    password: expect.any(String),
+  });
+  expect(await posts[1].json()).toEqual(body);
+  for (const request of posts)
+    expect(request.headers.get('X-Counterfoil')).toBe('browser');
+  expect(screen.queryByRole('link', { name: /box office/i })).toBeNull();
 });
 
 test('rejected credentials leave a retryable form with a safe error', async () => {
