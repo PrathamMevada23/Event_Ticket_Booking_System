@@ -1,6 +1,7 @@
 import express from 'express';
 import type { Pool } from 'pg';
-import { credentialsInput, readAuthJson } from './auth-request.js';
+import { readJsonBody } from '../../http/json-body.js';
+import { credentialsInput } from './auth-request.js';
 import { createRegistrationRepository } from './register.repository.js';
 import { registerUser } from './register.service.js';
 
@@ -12,7 +13,7 @@ export function createRegistrationRouter(pool: Pool) {
 
   router.post(
     '/register',
-    readAuthJson(invalidRegistration.error),
+    readJsonBody(invalidRegistration.error),
     async (request, response) => {
       const input = credentialsInput.safeParse(request.body);
       if (!input.success) {

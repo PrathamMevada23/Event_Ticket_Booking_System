@@ -1,6 +1,7 @@
 import express from 'express';
 import type { Pool } from 'pg';
-import { credentialsInput, readAuthJson } from './auth-request.js';
+import { readJsonBody } from '../../http/json-body.js';
+import { credentialsInput } from './auth-request.js';
 import { createLoginRepository } from './login.repository.js';
 import { loginUser } from './login.service.js';
 
@@ -12,7 +13,7 @@ export function createLoginRouter(pool: Pool, jwtSecret: string) {
 
   router.post(
     '/login',
-    readAuthJson('Invalid login input'),
+    readJsonBody('Invalid login input'),
     async (request, response) => {
       const input = credentialsInput.safeParse(request.body);
       if (!input.success) {

@@ -147,9 +147,18 @@ describe('event creation', () => {
   test('normalizes the code and initializes both inventory counts from capacity', async () => {
     const event = eventInput();
     const name = "O'Brien's recital";
-    await adminRequest('post', basePath)
+    const response = await adminRequest('post', basePath)
       .send({ ...event, name, eventCode: ` ${event.eventCode.toLowerCase()} ` })
       .expect(201);
+
+    expect(response.body.event).toEqual(
+      expect.objectContaining({
+        id: expect.any(String),
+        eventCode: event.eventCode,
+        name,
+        availableSeats: event.capacity,
+      }),
+    );
 
     const { rows } = await pool.query(
       `SELECT event_code, name, venue, category, starts_at, ticket_price_minor, capacity, available_seats
@@ -206,6 +215,7 @@ describe('event creation', () => {
     { field: 'eventCode', value: '   ' },
     { field: 'name', value: '   ' },
     { field: 'startsAt', value: 'invalid-date' },
+    { field: 'startsAt', value: '2030-01-02T12:00:00' },
     { field: 'ticketPriceMinor', value: -1 },
     { field: 'ticketPriceMinor', value: 12.5 },
     { field: 'capacity', value: -1 },
@@ -230,7 +240,7 @@ describe('event updates', () => {
       name: 'Matinee performance',
       venue: 'Garden hall',
       category: 'theatre',
-      startsAt: day(9),
+      startsAt: event.startsAt,
     };
     await adminRequest('put', `${basePath}/${event.id}`)
       .send({
@@ -254,6 +264,52 @@ describe('event updates', () => {
     ]);
     expect(await bookingRows(bookingId)).toEqual(originalBooking);
   });
+
+  test('partially updates the start of an event without booking history', async () => {
+    const event = await seedEvent();
+    const startsAt = day(12);
+    const before = await eventRows(event.id);
+    const response = await adminRequest('put', `${basePath}/${event.id}`)
+      .send({ startsAt })
+      .expect(200);
+
+    expect(response.body.event).toMatchObject({ id: event.id, startsAt });
+    expect(await eventRows(event.id)).toEqual([
+      { ...before[0], starts_at: new Date(startsAt) },
+    ]);
+  });
+
+  test.each(['confirmed', 'cancelled'] as const)(
+    'rejects a start change with %s booking history',
+    async (status) => {
+      const event = await seedEvent(
+        { capacity: 10 },
+        status === 'confirmed' ? 8 : 10,
+      );
+      const bookingId = await seedBooking(event.id, status);
+      const originalEvent = await eventRows(event.id);
+      const originalBooking = await bookingRows(bookingId);
+      expectApiError(
+        await adminRequest('put', `${basePath}/${event.id}`)
+          .send({ startsAt: day(10) })
+          .expect(409),
+      );
+      expect(await eventRows(event.id)).toEqual(originalEvent);
+      expect(await bookingRows(bookingId)).toEqual(originalBooking);
+    },
+  );
+
+  test.each([{}, { unknown: 'value' }])(
+    'rejects update payload %j',
+    async (body) => {
+      const event = await seedEvent();
+      expectApiError(
+        await adminRequest('put', `${basePath}/${event.id}`)
+          .send(body)
+          .expect(400),
+      );
+    },
+  );
 
   test('reports normalized duplicate codes without changing the target', async () => {
     const event = await seedEvent();
@@ -385,6 +441,77 @@ describe('event reads', () => {
     }
   });
 
+  test('matches literal case-insensitive substrings and compares category exactly', async () => {
+    const tag = randomUUID();
+    const name = `Recital 50%_ ${tag}`;
+    const venue = `Main Hall ${tag}`;
+    const matching = await seedEvent({ name, venue, category: 'Concert' });
+    await seedEvent({
+      name: `Recital 50AB ${tag}`,
+      venue,
+      category: 'Concert',
+    });
+    await seedEvent({ name, venue, category: 'Concert series' });
+    await seedEvent({ name, venue: `Side room ${tag}`, category: 'Concert' });
+    const response = await read(`${basePath}/search`)
+      .query({
+        name: `50%_ ${tag}`,
+        venue: 'main hall',
+        category: 'concert',
+      })
+      .expect(200);
+    expect(response.body.events.map(({ id }: { id: string }) => id)).toEqual([
+      matching.id,
+    ]);
+  });
+
+  test.each(['', '/search'])(
+    'orders upcoming events by start and ID through %s',
+    async (path) => {
+      const startsAt = day(4);
+      const earlier = await seedEvent({ startsAt: day(2) });
+      const first = await seedEvent({ startsAt });
+      const second = await seedEvent({ startsAt });
+      const past = await seedEvent({ startsAt: day(-2) });
+      const response = await read(`${basePath}${path}`).expect(200);
+      const fixtures = [past.id, earlier.id, first.id, second.id];
+      const ids = response.body.events.map(({ id }: { id: string }) => id);
+      expect(ids.filter((id: string) => fixtures.includes(id))).toEqual([
+        earlier.id,
+        ...[first.id, second.id].sort(),
+      ]);
+    },
+  );
+
+  test('includes exact date and price range boundaries', async () => {
+    const startDate = day(5);
+    const endDate = day(6);
+    const name = `boundary-${randomUUID()}`;
+    const first = await seedEvent({
+      name,
+      startsAt: startDate,
+      ticketPriceMinor: 1000,
+    });
+    const last = await seedEvent({
+      name,
+      startsAt: endDate,
+      ticketPriceMinor: 2000,
+    });
+    const response = await read(`${basePath}/search`)
+      .query({
+        name,
+        startDate,
+        endDate,
+        minPriceMinor: 1000,
+        maxPriceMinor: 2000,
+      })
+      .expect(200);
+    expect(response.body.events.map(({ id }: { id: string }) => id)).toEqual([
+      first.id,
+      last.id,
+    ]);
+  });
+
   test('passes a quoted name to PostgreSQL as a search parameter', async () => {
     const name = `O'Brien recital ${randomUUID()}`;
     await seedEvent({ name });
@@ -421,6 +548,7 @@ describe('event reads', () => {
 
   test.each([
     { startDate: 'invalid-date' },
+    { startDate: '2030-01-02T12:00:00' },
     { startDate: day(8), endDate: day(4) },
     { minPriceMinor: -1 },
     { minPriceMinor: 2000, maxPriceMinor: 1000 },
@@ -444,6 +572,17 @@ describe('adding seats', () => {
       expect.objectContaining({ capacity: 18, available_seats: 16 }),
     ]);
     expect(await bookingRows(bookingId)).toEqual(originalBooking);
+  });
+
+  test('rejects inventory overflow without changing either count', async () => {
+    const event = await seedEvent({ capacity: 2_147_483_647 }, 10);
+    const original = await eventRows(event.id);
+    expectApiError(
+      await adminRequest('post', `${basePath}/${event.id}/add-seats`)
+        .send({ seats: 1 })
+        .expect(400),
+    );
+    expect(await eventRows(event.id)).toEqual(original);
   });
 
   test.each([{}, { seats: 0 }, { seats: -1 }, { seats: 1.5 }, { seats: '2' }])(
