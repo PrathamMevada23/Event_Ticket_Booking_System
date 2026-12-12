@@ -17,9 +17,13 @@
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:integration": "node --env-file-if-exists=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage --coverage.reportsDirectory=coverage/unit-http",
     "migrate": "node --env-file-if-exists=.env --import tsx src/database/migrate-cli.ts",
-    "migrate:test": "node --env-file-if-exists=.env.test --import tsx src/database/migrate-cli.ts --test"
+    "migrate:test": "node --env-file-if-exists=.env.test --import tsx src/database/migrate-cli.ts --test",
+    "seed:dev": "node --env-file-if-exists=.env --import tsx src/database/seed-cli.ts",
+    "test:coverage:unit": "vitest run tests/unit --coverage --coverage.reportsDirectory=coverage/unit",
+    "test:coverage:http": "vitest run tests/http --coverage --coverage.reportsDirectory=coverage/http",
+    "test:coverage:integration": "npm run test:integration -- --coverage --coverage.reportsDirectory=coverage/integration"
   },
   "dependencies": {
     "argon2": "0.44.0",

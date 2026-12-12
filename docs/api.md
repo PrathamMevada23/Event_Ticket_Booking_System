@@ -1,0 +1,56 @@
+# Backend API contract
+
+Use relative `/api` URLs from the frontend. The Vite development proxy forwards them to the Express server. Send JSON bodies with `Content-Type: application/json`. Every event and booking route requires `Authorization: Bearer <token>`. Login returns a one-hour JWT. When the API returns `401` on a protected route, the frontend can clear the session and ask the user to sign in again.
+
+## Authentication
+
+| Method and path           | Body                                                                      | Success                                              | Documented failures                                                                         |
+| ------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `POST /api/auth/register` | `{ "email": "customer@example.test", "password": "a sample passphrase" }` | `201` with `{ user: { id, email, role } }`           | `400` invalid input, including a client-supplied role. `409` email already registered.      |
+| `POST /api/auth/login`    | Same email and password fields                                            | `200` with `{ token }` and `Cache-Control: no-store` | `400` malformed JSON. `401` invalid credentials, including unknown email or wrong password. |
+
+Email is trimmed and lowercased. Passwords contain 8–128 Unicode code points and retain whitespace. Registration uses the database's `customer` role default and returns the public identity. Login is the token-issuing endpoint. Token claims include `sub` (user UUID), `role` (`customer` or `admin`), `iat`, `exp`, issuer `event-booking-api`, and audience `event-booking-client`. Authentication verifies the signature and claims. Treat the token as a credential.
+
+## Events
+
+The event object includes `id` (UUID), `eventCode`, `name`, `venue`, `category`, `startsAt` (UTC ISO 8601 timestamp), `ticketPriceMinor` (integer paise), `capacity`, and `availableSeats` (integers).
+
+| Method and path                  | Access    | Body or query                                                                             | Success                          | Documented failures                                                                                                                                                        |
+| -------------------------------- | --------- | ----------------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/events`                | Signed in | None                                                                                      | `200` with `{ events: Event[] }` | `401`                                                                                                                                                                      |
+| `GET /api/events/search`         | Signed in | Optional search filters listed below                                                      | `200` with `{ events: Event[] }` | `400` invalid filters. `401`.                                                                                                                                              |
+| `POST /api/events`               | Admin     | `{ eventCode, name, venue, category, startsAt, ticketPriceMinor, capacity }`              | `201` with `{ event: Event }`    | `400` invalid input. `401` or `403`. `409` duplicate code.                                                                                                                 |
+| `PUT /api/events/:id`            | Admin     | Any nonempty subset of `{ eventCode, name, venue, category, startsAt, ticketPriceMinor }` | `200` with `{ event: Event }`    | `400` invalid ID, invalid fields, or inventory fields. `401` or `403`. `404` event missing. `409` duplicate code or a changed start time on an event with booking history. |
+| `DELETE /api/events/:id`         | Admin     | None                                                                                      | `204` with an empty body         | `400` invalid ID. `401` or `403`. `404` event missing. `409` the event has confirmed or cancelled booking history.                                                         |
+| `POST /api/events/:id/add-seats` | Admin     | `{ "seats": 5 }`                                                                          | `200` with `{ event: Event }`    | `400` invalid ID, invalid quantity, or capacity overflow. `401` or `403`. `404` event missing.                                                                             |
+
+Creation requires every listed field and initializes available seats to capacity. Event codes are trimmed and uppercased. Codes, names, venues, and categories must be nonblank. Capacity and price accept integers from zero to 2,147,483,647. Seat additions require a positive integer and increment capacity and available seats together. Submit timezone-aware ISO 8601 timestamps, for example `2030-07-20T18:30:00+05:30`. Start times can be edited while booking history is empty.
+
+Both reads return upcoming events, including sold-out events, ordered by `startsAt` and then by `id` ascending. They return an empty array when there are no matches.
+
+| Search query parameter           | Matching rule                                                 |
+| -------------------------------- | ------------------------------------------------------------- |
+| `name`, `venue`                  | Nonblank text, matched as case-insensitive literal substrings |
+| `category`                       | Nonblank text, matched case-insensitively as an exact value   |
+| `startDate`, `endDate`           | Inclusive timezone-aware ISO 8601 bounds                      |
+| `minPriceMinor`, `maxPriceMinor` | Inclusive nonnegative integer paise bounds                    |
+
+Filters combine with AND. Reversed ranges, repeated keys, and unknown filter names produce `400`. URL-encode time zone offsets when building the query string.
+
+## Bookings
+
+The booking object includes `id` and `eventId` (UUIDs), `tickets` (positive integer), `totalPriceMinor` (decimal string in paise), `status` (`confirmed` or `cancelled`), `bookedAt` (UTC ISO 8601), and `cancelledAt` (UTC ISO 8601 or `null`). The total reflects the price at booking time and survives price edits and cancellation. Keep totals as strings or convert to `BigInt` when exact arithmetic is needed.
+
+| Method and path                 | Body               | Success                              | Documented failures                                                                                                        |
+| ------------------------------- | ------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/events/:id/book`     | `{ "tickets": 2 }` | `201` with `{ booking: Booking }`    | `400` invalid ID or quantity. `401`. `404` event missing. `409` event started or seats insufficient.                       |
+| `GET /api/bookings/me`          | None               | `200` with `{ bookings: Booking[] }` | `401`.                                                                                                                     |
+| `POST /api/bookings/:id/cancel` | None               | `200` with `{ booking: Booking }`    | `400` invalid ID. `401`. `404` booking missing or owned by another user. `409` event started or booking already cancelled. |
+
+My Bookings returns both statuses, sorted by `bookedAt` descending and `id` ascending for ties. It returns only the caller's records. Use `eventId` to match upcoming events in the event list. Booking responses carry the event ID, and started events no longer appear in the event list. On cancellation, refresh inventory as well as the caller's booking record. For an uncertain mutation outcome, treat the booking history and event inventory from the API as authoritative.
+
+## Errors and health
+
+Matched routes return JSON with an `error` string for the failures above. Protected routes send `401` for missing or invalid tokens and `403` for an authenticated user who lacks an admin role. Unexpected handler failures return a generic `500`. Use the HTTP status to drive client behavior and the error text for display.
+
+`GET /api/health` is public and returns `200` with `{ "status": "ok" }` for process liveness.

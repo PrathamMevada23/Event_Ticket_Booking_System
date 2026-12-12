@@ -8,10 +8,14 @@ const passwordHashOptions = {
   parallelism: 1,
 };
 
+export function hashPassword(password: string) {
+  return hash(password, passwordHashOptions);
+}
+
 export async function registerUser(
   { email, password }: { email: string; password: string },
   insertUser: ReturnType<typeof createRegistrationRepository>,
 ) {
-  const passwordHash = await hash(password, passwordHashOptions);
+  const passwordHash = await hashPassword(password);
   return insertUser(email, passwordHash);
 }

@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-Software Craftsperson Internship assessment for Incubyte. The project has an API liveness endpoint, customer registration, JWT login, a React shell, and a PostgreSQL schema for users, events, and bookings. Business workflows, the finished UI, and deployment are pending.
+Software Craftsperson Internship assessment for Incubyte. The Express and PostgreSQL backend implements all 11 assessment routes for authentication, events, and bookings. The React frontend currently contains the development shell. See the [API contract](docs/api.md) for integration details and the [backend test report](docs/test-report.md) for verification results.
 
 ## Stack and prerequisites
 
@@ -57,6 +57,17 @@ npm run dev
 
 The local API listens at `http://127.0.0.1:3000`. Check it with `curl http://127.0.0.1:3000/api/health`. This endpoint checks HTTP liveness. To run compiled JavaScript, use `npm run build` and `npm start`.
 
+### Seed local development data
+
+After migrating the local database, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in the ignored `backend/.env` file or supply them through the shell environment. Choose an email reserved for development and a password that meets the regular registration requirements.
+
+```sh
+cd backend
+npm run seed:dev
+```
+
+The command requires a loopback `DATABASE_URL` (`127.0.0.1` or `[::1]`) without URL options. It creates the admin and three future sample events in a transaction. A rerun keeps existing admins, their passwords, and events with the same codes. An email already registered as a customer causes the entire seed to fail. Start dates are relative to the database clock when each sample is first inserted. The script reports counts and administrator creation status.
+
 ## Run the frontend
 
 In another terminal:
@@ -85,7 +96,13 @@ The checked-in environment examples contain local-only values. Keep real environ
 
 ## Test and check
 
-Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run format:check` from each package. Backend `npm test` includes unit tests and HTTP tests without PostgreSQL. Run `npm run test:unit` for unit tests only or `npm run test:coverage` for text and HTML coverage.
+Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run format:check` from each package. Backend `npm test` includes unit tests and HTTP tests without PostgreSQL. Run `npm run test:unit` for unit tests only. The three coverage commands produce independent terminal, HTML, and JSON summaries under `backend/coverage/`.
+
+```sh
+npm run test:coverage:unit
+npm run test:coverage:http
+npm run test:coverage:integration
+```
 
 For the PostgreSQL integration tests, start the test database, copy `backend/.env.test.example` to `backend/.env.test`, then run `npm run test:integration` from `backend`. The guard accepts only the dedicated test role and database on numeric loopback, with an explicit port and password. It reads only `TEST_DATABASE_URL`. Keep this pointed at a local service and avoid forwarding a hosted database to the test port.
 
