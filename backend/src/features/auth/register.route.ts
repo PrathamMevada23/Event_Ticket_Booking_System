@@ -1,35 +1,20 @@
 import express from 'express';
 import type { Pool } from 'pg';
-import { z } from 'zod';
+import { credentialsInput, readAuthJson } from './auth-request.js';
 import { createRegistrationRepository } from './register.repository.js';
 import { registerUser } from './register.service.js';
-
-const registrationInput = z.strictObject({
-  email: z.string().trim().toLowerCase().pipe(z.email()),
-  password: z.string().min(8).max(128),
-});
 
 const invalidRegistration = { error: 'Invalid registration input' };
 
 export function createRegistrationRouter(pool: Pool) {
   const router = express.Router();
-  const readJson = express.json();
   const insertUser = createRegistrationRepository(pool);
 
   router.post(
     '/register',
-    (request, response, next) => {
-      readJson(request, response, (error?: unknown) => {
-        if (error) {
-          // JSON parser errors can contain credentials from the submitted body.
-          response.status(400).json(invalidRegistration);
-          return;
-        }
-        next();
-      });
-    },
+    readAuthJson(invalidRegistration.error),
     async (request, response) => {
-      const input = registrationInput.safeParse(request.body);
+      const input = credentialsInput.safeParse(request.body);
       if (!input.success) {
         response.status(400).json(invalidRegistration);
         return;

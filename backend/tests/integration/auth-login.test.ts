@@ -1,21 +1,17 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { argon2id, hash } from 'argon2';
+import * as argon2 from 'argon2';
 import { jwtVerify } from 'jose';
-import type { Pool } from 'pg';
 import request from 'supertest';
-import { afterAll, expect, test } from 'vitest';
+import { afterAll, expect, test, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { createDatabasePool } from '../../src/database/pool.js';
 import { getIntegrationDatabaseConfig } from '../helpers/test-database.js';
 
 const pool = createDatabasePool(getIntegrationDatabaseConfig());
 const jwtSecret = randomBytes(32).toString('base64url');
-// Keep the RED tests on the real app while the login dependency is still unwired.
-const createAppWithLogin: (options: {
-  pool: Pool;
-  jwtSecret: string;
-}) => ReturnType<typeof createApp> = createApp;
-const api = request(createAppWithLogin({ pool, jwtSecret }));
+vi.mock('argon2', { spy: true });
+
+const api = request(createApp({ pool, jwtSecret }));
 const password = ' Login fixture passphrase with spaces ';
 
 afterAll(() => pool.end());
@@ -26,8 +22,8 @@ function uniqueEmail() {
 
 async function seedUser(role: 'customer' | 'admin') {
   const email = uniqueEmail();
-  const passwordHash = await hash(password, {
-    type: argon2id,
+  const passwordHash = await argon2.hash(password, {
+    type: argon2.argon2id,
     memoryCost: 19_456,
     timeCost: 2,
     parallelism: 1,
@@ -55,7 +51,12 @@ test.each(['customer', 'admin'] as const)(
     const { payload } = await jwtVerify(
       response.body.token,
       new TextEncoder().encode(jwtSecret),
-      { algorithms: ['HS256'], requiredClaims: ['sub', 'role', 'iat', 'exp'] },
+      {
+        algorithms: ['HS256'],
+        issuer: 'event-booking-api',
+        audience: 'event-booking-client',
+        requiredClaims: ['sub', 'role', 'iat', 'exp', 'iss', 'aud'],
+      },
     );
     expect(payload).toMatchObject({ sub: user.id, role });
     expect(payload.iat).toBeGreaterThanOrEqual(beforeLogin);
@@ -85,4 +86,17 @@ test('returns the same generic 401 for an incorrect password and an unknown acco
   for (const response of responses) {
     expect(response.body).toEqual({ error: 'Invalid credentials' });
   }
+});
+
+test('performs Argon2id verification even for an unknown account', async () => {
+  const verify = vi.mocked(argon2.verify);
+  verify.mockClear();
+  await api
+    .post('/api/auth/login')
+    .send({ email: uniqueEmail(), password })
+    .expect(401, { error: 'Invalid credentials' });
+  expect(verify).toHaveBeenCalledExactlyOnceWith(
+    expect.stringMatching(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/),
+    password,
+  );
 });

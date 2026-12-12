@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-Software Craftsperson Internship assessment for Incubyte. The project has an API liveness endpoint, customer registration, a React shell, and a PostgreSQL schema for users, events, and bookings. Login, business workflows, the finished UI, and deployment are pending.
+Software Craftsperson Internship assessment for Incubyte. The project has an API liveness endpoint, customer registration, JWT login, a React shell, and a PostgreSQL schema for users, events, and bookings. Business workflows, the finished UI, and deployment are pending.
 
 ## Stack and prerequisites
 
@@ -45,10 +45,11 @@ If a schema already has application tables and no recorded history, the runner r
 
 ## Run the backend
 
-Start the development database and set `DATABASE_URL` in `backend/.env` using `backend/.env.example` as a guide.
+Start the development database and set `DATABASE_URL` in `backend/.env` using `backend/.env.example` as a guide. Generate a local JWT signing secret in the shell that starts the API, or supply a persistent value in the ignored `backend/.env` file.
 
 ```sh
 cd backend
+export JWT_SECRET="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64url"))')"
 npm ci
 npm run migrate
 npm run dev
@@ -70,14 +71,15 @@ Open [the development frontend](http://127.0.0.1:5173). The dev server forwards 
 
 ## Environment
 
-| Variable                                              | Where               | Purpose                                                       |
-| ----------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Root `.env`         | Local development database settings                           |
-| `POSTGRES_TEST_PASSWORD`, `POSTGRES_TEST_PORT`        | Root `.env`         | Isolated PostgreSQL test service settings                     |
-| `PORT`                                                | `backend/.env`      | Local HTTP port, default `3000`                               |
-| `DATABASE_URL`                                        | `backend/.env`      | Development PostgreSQL connection for the API and migrations  |
-| `TEST_DATABASE_URL`                                   | `backend/.env.test` | Explicit connection for PostgreSQL integration tests          |
-| `API_PROXY_TARGET`                                    | `frontend/.env`     | Vite proxy target. Match the backend port if you override it. |
+| Variable                                              | Where                                 | Purpose                                                       |
+| ----------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Root `.env`                           | Local development database settings                           |
+| `POSTGRES_TEST_PASSWORD`, `POSTGRES_TEST_PORT`        | Root `.env`                           | Isolated PostgreSQL test service settings                     |
+| `PORT`                                                | `backend/.env`                        | Local HTTP port, default `3000`                               |
+| `DATABASE_URL`                                        | `backend/.env`                        | Development PostgreSQL connection for the API and migrations  |
+| `JWT_SECRET`                                          | Backend environment or `backend/.env` | Required JWT signing secret with at least 32 bytes            |
+| `TEST_DATABASE_URL`                                   | `backend/.env.test`                   | Explicit connection for PostgreSQL integration tests          |
+| `API_PROXY_TARGET`                                    | `frontend/.env`                       | Vite proxy target. Match the backend port if you override it. |
 
 The checked-in environment examples contain local-only values. Keep real environment files out of Git. Percent-encode password characters with special meaning in connection URLs.
 
@@ -87,7 +89,7 @@ Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run format:check` 
 
 For the PostgreSQL integration tests, start the test database, copy `backend/.env.test.example` to `backend/.env.test`, then run `npm run test:integration` from `backend`. The guard accepts only the dedicated test role and database on numeric loopback, with an explicit port and password. It reads only `TEST_DATABASE_URL`. Keep this pointed at a local service and avoid forwarding a hosted database to the test port.
 
-Vitest migrates a fresh schema for each run and drops it during teardown. The original test database's `public` schema can retain manually applied migrations. GitHub Actions supplies a clean PostgreSQL 16 service and runs the same integration command.
+Vitest migrates a fresh schema for each run and drops it during teardown. The original test database's `public` schema can retain manually applied migrations. GitHub Actions supplies a clean PostgreSQL 16 service and runs the same integration command. Auth tests inject randomly generated keys in both local and CI runs.
 
 ## My AI Usage
 
