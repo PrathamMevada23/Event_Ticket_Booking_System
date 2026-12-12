@@ -1,49 +1,57 @@
-# Backend readiness report
+# Counterfoil test report
 
-Verified locally on December 12, 2026 with Node.js 22.23.2, npm 12.2.3, Vitest 4.1.12, Docker Compose 5.1.4, and PostgreSQL 16.16. The backend is ready for local frontend integration. The assessment's frontend and final submission remain separate milestones.
+On 13 December 2026, **361 of 361 tests passed** on a clean export of `3b3eb41`. This covers the application code at Stage 3B GREEN. The Stage 4 edits concern documentation and screenshots only.
 
-## Assessment coverage
+## Verification
 
-| Assessment area                           | Implementation and verification                                                                                                                                                                                                                                                                                                              |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Registration and login (2 routes)         | Express and PostgreSQL handle registration and Argon2id login. A one-hour JWT protects the event and booking API. Integration tests cover normalization, duplicate registration, and administrator self-registration rejection.                                                                                                              |
-| Event management and inventory (6 routes) | Authenticated list and search cover upcoming events, name, venue, category, dates, and prices. Admin-only creation, update, deletion, and seat addition enforce required fields and unique codes. Tests cover literal filters, price bounds, role checks, and protection of history.                                                         |
-| Booking and cancellation (3 routes)       | Positive integer quantities, seat availability and the event start time are checked. Booking records keep the owner, event, quantity, time, status, and exact price snapshot. My Bookings is owner-scoped. Cancellation restores inventory once. Tests exercise wrong-ownership denial, past-event restrictions, and both returned statuses. |
-| Fresh setup and workflow evidence         | The compiled API smoke exercised every assessment route. A fresh PostgreSQL instance applied the four versioned migrations, with zero pending on the second run. The seed CLI created one administrator and three upcoming events, then inserted zero rows on rerun.                                                                         |
+Node.js 22.23.2, npm 12.2.3, Vitest 4.1.12 and PostgreSQL 16.16. Both lockfiles installed with `npm ci` in separate package directories. npm warned about blocked install scripts for esbuild, fsevents and backend argon2. The local binaries worked, including password hashing. Both packages passed type checking, ESLint, Prettier and production builds. Rebuilding on the same machine produced matching SHA-256 manifests for all 60 backend and 7 frontend output files.
 
-The comparison follows the Core Requirements in _Event Ticket Booking System Incubyte Assessment.pdf_.
+Backend `npm test` ran 81 cases. The separate integration command ran 196. Frontend `npm test` ran 84. Coverage reruns and browser scenarios do not add to the total. See the [setup and test commands](../README.md#test-and-check).
 
-## Coverage by test scope
+The integration suite used the guarded local test database. Browser runs migrated fresh random schemas and dropped them after use. A second migration applied zero files. The development seed function created one administrator and three events on the first call and added nothing on the second. This exercised the underlying functions without targeting the development database.
 
-All percentages come from V8 reports using the same 29 backend TypeScript files under `backend/src/`, including uncovered entry points and CLI files. Each row measures its own suite. Startup and CLI behavior were also exercised by compiled-server and command-line smoke checks.
+## Coverage
 
-| Suite                                           | Passed |       Statements |         Branches |      Functions |            Lines |
-| ----------------------------------------------- | -----: | ---------------: | ---------------: | -------------: | ---------------: |
-| Unit only, configuration and seed guards        |     46 |  11.88% (51/429) |  24.24% (48/198) |   5.31% (5/94) |  12.08% (51/422) |
-| HTTP only, isolated middleware and liveness     |     28 |  13.28% (57/429) |   5.05% (10/198) |   8.51% (8/94) |  13.50% (57/422) |
-| Integration, Express routes and real PostgreSQL |    179 | 78.08% (335/429) | 60.60% (120/198) | 90.42% (85/94) | 77.96% (329/422) |
+| Scope | Tests | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Backend unit | 53 | 12.05% | 24.79% | 5.66% | 12.23% |
+| Backend HTTP | 28 | 12.88% | 6.09% | 7.54% | 13.08% |
+| Backend PostgreSQL integration | 196 | 79.62% | 63.00% | 90.56% | 79.53% |
+| Backend union | 277 | 89.18% | 83.73% | 96.22% | 89.24% |
+| Frontend | 84 | 89.67% | 85.85% | 95.13% | 91.81% |
+| Combined | 361 | 89.49% | 85.36% | 95.53% | 90.76% |
 
-Run the following from `backend/`. Reports are written to the corresponding `coverage/unit`, `coverage/http`, and `coverage/integration` directories as HTML and JSON summaries.
+Vitest V8 included all 30 backend TypeScript and 22 frontend TypeScript/TSX files. Every backend row uses the whole backend as its denominator. The unit and HTTP suites cover focused subsets. Most service logic runs against real PostgreSQL. CSS, SQL and browser exercises are outside these counters.
 
-```sh
-npm run test:coverage:unit
-npm run test:coverage:http
-npm run test:coverage:integration
-```
+For reproduction in a disposable checkout, run the three backend coverage commands with the additional arguments `-- --coverage.reporter=json`. Make the matching backend `@vitest/coverage-v8` provider available to the frontend in that checkout. Run `npm test -- --coverage --coverage.provider=v8 --coverage.include='src/**/*.{ts,tsx}' --coverage.reporter=json` there. Merge each raw `coverage-final.json` once by file and source location with `istanbul-lib-coverage`. Use the three backend maps plus the frontend map for the combined result. No repository dependency change is required for the application.
 
-The project passed **253 backend tests**. `npm test` ran the 74 unit and HTTP tests together, and the integration coverage command ran the 179 database tests on a disposable PostgreSQL instance. The frontend shell's single test passed. Both packages passed `typecheck`, `lint`, `format:check`, and `build`. The seed tests covered configuration, Argon2id hashing, preservation on rerun, and refusal to promote an existing customer.
+The combined map covered 1,124/1,256 statements, 916/1,073 branches, 278/291 functions and 1,062/1,170 lines. The server entry point, migration and seed CLI wrappers and React main entry point have no suite line coverage.
 
-## Transaction and security review
+## Assessment traceability
 
-- **Transactions.** Booking, cancellation, rescheduling, deletion, and seat addition coordinate on the event row. Booking and cancellation use one checked-out client at READ COMMITTED. The event start check runs in a separate database-clock statement after lock acquisition. A cancellation identifies the event using the owner, locks the event before the booking, and rechecks the owned booking and status under lock. Inventory and booking changes commit together. A deferred-constraint test forced commit to fail and verified that both changes rolled back.
-- **Races and invariants.** The separate-connection tests covered bookings competing for the last seats, concurrent cancellation, and booking races with cancellation, seat addition, repricing, rescheduling, and deletion. They check that capacity equals available seats plus confirmed ticket quantities. Tests also hold the event lock until the start time passes and verify rejection for both mutations.
-- **Input and SQL.** Zod validates IDs, request fields, dates, price ranges, and quantities. Repositories bind request values as PostgreSQL parameters. The search tests verify binding for quoted text and literal wildcard matching. Booking totals use exact integer arithmetic and remain decimal strings at the HTTP boundary. [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
-- **Authentication and errors.** Passwords use Argon2id, login verifies a dummy hash for unknown accounts, and protected routes check token signature, issuer, audience, expiration, and required claims. Admin writes require the admin role. Booking reads and cancellation filter by the authenticated user's ID. JSON parser errors and unexpected handler failures produce generic responses. Returned user and booking fields omit credential material and database internals. [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+All routes below use the `/api` prefix. [API details](api.md) include the two browser extensions. The backend uses Express, TypeScript and PostgreSQL. The SPA uses HTML, CSS, Tailwind and React.
 
-## Integration boundaries
+| Required behaviour | Implementation and evidence |
+| --- | --- |
+| POST auth/register and auth/login | Argon2id, customer-only registration and signed JWTs. Integration tests in `auth-register`, `auth-login` and `browser-session`. UI tests in `session` and `persistence` cover automatic sign-in, fallback, refresh, logout and identity changes. |
+| POST events, PUT and DELETE events/:id | Administrator checks, UUIDs, unique normalized codes and all required fields. `events-api` and schema tests cover duplicates on create and update. Browser tests exercised successful edits and deletion, blocked rescheduling and deletion after booking. |
+| GET events and events/search | Upcoming events with exact inventory, including sold-out events. `events-api` and customer programme tests cover name, venue, category, both date bounds and both price bounds. Browser exercise combined all seven filters. |
+| POST events/:id/book | Positive whole quantities, sufficient seats and future event required. `bookings-api` covers invalid input, races and rollback. EventTicket disables started and sold-out bookings. The reservation dialog handles quantity, price and availability changes. |
+| POST events/:id/add-seats | Admin only. Increases capacity and availability together. `events-api` and admin UI tests cover validation and inventory. A concurrent browser run verified capacity 205, reserved 161 and available 44 after adding five seats and reserving three. |
+| GET bookings/me | Owner-only records with event, quantity, stored total, booking time and status. Schema and booking tests verify persistence. Archive tests cover historical prices and fallback to event ID when the event is no longer upcoming. |
+| POST bookings/:id/cancel | Owner only, before start, exactly once. The transaction retains cancelled history and returns seats. Booking tests cover races and rejection. Browser runs cancelled both customer and administrator bookings. |
+| Customer and admin SPA | Authentication forms, event list and filters, quantity picker, My Bookings, eligible cancellation and admin forms ran against Express. Administrators retain customer access. See [screenshots](../README.md#counterfoil-in-use). |
 
-The booking API returns full owner history and the event ID for each record. Upcoming event reads can supply details for matching IDs. Started events require an ID-based display fallback under the current contract. Mutation retries require reconciling the current API state after an uncertain response. An inventory invariant spanning events and bookings is enforced by the API transaction paths, so direct SQL writes need to honor the same contract.
+## Browser measurements
 
-Deployment hardening remains outside this local readiness check. The session model uses a one-hour bearer token and re-login on expiry. Rate limiting, token revocation, and production TLS or proxy verification were outside the checks performed.
+Chromium 145.0.7632.6 used the production bundle on loopback. Customer widths included 360, 390, 768, 1024 and 1440 px. Admin checks included 360, 390, 768, 1280, 1440 and 1920 px. No horizontal page overflow was observed in the sampled layouts. Enter opened booking, reverse Tab stayed inside and Escape returned focus. Reduced motion suppressed the issuance stamp animation. Lost responses were reconciled without repeating writes. A short-lived test JWT exercised expiry without changing the one-hour application lifetime.
 
-See the [frontend integration contract](api.md) and [local setup and seed instructions](../README.md).
+Three complete Lighthouse 12.8.2 mobile runs used a local browser profile with storage reset disabled. Protected pages returned successful session and event requests with three seeded events. Values below are medians with full observed ranges where variable. One additional diagnostic sequence interrupted by a simultaneous rebuild was discarded and rerun.
+
+| Screen | Performance | Accessibility | Best practices | LCP | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sign in | 100 | 100 | 96 | 1.20 s | 0 |
+| Events | 100 (81–100) | 100 | 100 | 1.20 s | 0.023 (0.023–0.425) |
+| Box Office | 100 (77–100) | 100 | 100 | 1.20 s | 0.051 (0.051–0.689) |
+
+The anonymous session check returned the expected 401, flagged as a console error. Authenticated layout shifts varied as content loaded. Diagnostics identified the main area and footer. These local measurements do not predict hosted latency. axe found no violations on the three screens or the reservation dialog. This is a sample, not WCAG certification. Playwright Firefox and WebKit executables were absent. Screen-reader testing and hosted TLS checks remain open.

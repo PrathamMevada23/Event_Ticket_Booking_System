@@ -1,6 +1,18 @@
 # Event Ticket Booking System
 
-Software Craftsperson Internship assessment for Incubyte. The Express and PostgreSQL backend implements all 11 assessment routes for authentication, events, and bookings. The Counterfoil frontend provides customer booking and administrator inventory workflows. Two additional endpoints restore and clear browser sessions. See the [API contract](docs/api.md) for integration details and the [backend test report](docs/test-report.md) for verification results.
+Software Craftsperson Internship assessment for Incubyte. The Express and PostgreSQL backend implements all 11 assessment routes for authentication, events, and bookings. The Counterfoil frontend provides customer booking and administrator inventory workflows. Two additional endpoints restore and clear browser sessions. See the [API contract](docs/api.md) for integration details and the [full-stack test report](docs/test-report.md) for verification results.
+
+## Counterfoil in use
+
+These captures use disposable PostgreSQL records. Customers can filter the programme, reserve tickets and cancel eligible bookings. Administrators can also manage events and increase capacity.
+
+![Programme with date stubs, available seats and a sold-out event](docs/screenshots/final/programme1440.png)
+
+![My Bookings with a selected issued ticket](docs/screenshots/final/archive1440.png)
+
+![Administrator inventory ledger showing exact capacity, reserved and available seats](docs/screenshots/final/ledger1440.png)
+
+[Mobile ticket confirmation](docs/screenshots/final/issued390.png) · [Tablet seat extension preview](docs/screenshots/final/extension768.png)
 
 ## Stack and prerequisites
 
@@ -37,7 +49,7 @@ Set both URLs to your local PostgreSQL port, typically `5432`. Use the test role
 
 ### Run migrations
 
-From `backend/`, use `npm run migrate` with `DATABASE_URL` in `.env`. It applies pending migrations to the development database's `public` schema. Use a role that can create the migration history table and apply the schema DDL. Running the command again reports when there are no pending migrations.
+After installing backend dependencies with `npm ci`, use `npm run migrate` from `backend/` with `DATABASE_URL` in `.env`. It applies pending migrations to the development database's `public` schema. Use a role that can create the migration history table and apply the schema DDL. Running the command again reports when there are no pending migrations.
 
 Migration files use names such as `005_add_example.sql`. Add a new version for each schema change and keep applied files byte-for-byte intact. `schema_migrations` records the version, filename, checksum, and application time. A transaction-scoped advisory lock serializes runners for the same schema. All pending changes and their history records commit together. Keep SQL files schema-local and compatible with execution inside a PostgreSQL transaction. The runner owns transaction control.
 
@@ -103,7 +115,7 @@ The checked-in environment examples contain local-only values. Keep real environ
 
 ## Test and check
 
-Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run format:check` from each package. Backend `npm test` includes unit tests and HTTP tests without PostgreSQL. Run `npm run test:unit` for unit tests only. The three coverage commands produce independent terminal, HTML, and JSON summaries under `backend/coverage/`.
+Run `npm run build`, `npm test`, `npm run typecheck`, `npm run lint`, and `npm run format:check` from each package. Backend `npm test` includes unit tests and HTTP tests without PostgreSQL. Run `npm run test:unit` for unit tests only. The three coverage commands produce independent terminal, HTML, and JSON summaries under `backend/coverage/`.
 
 ```sh
 npm run test:coverage:unit
@@ -117,12 +129,13 @@ Vitest migrates a fresh schema for each run and drops it during teardown. The or
 
 ## My AI Usage
 
-- **Codex** assisted with toolkit evaluation, scaffolding, schema tests, and the database infrastructure. It wrote and ran the RED tests for migration safety before implementing the fixes.
+- **Codex** assisted with toolkit evaluation, scaffolding, schema tests, and the database infrastructure. It wrote and ran the RED tests for migration safety before implementing the fixes. It also assisted with Express routes, transaction and concurrency tests, the React interface, cookie sessions, browser journeys and the final audit.
+- **ChatGPT**, **Claude** and **OpenCode** were used for brainstorming and comparing design options. The records under `prompts/` include PostgreSQL schema and authentication discussions with ChatGPT and UI design discussions with Claude.
 - **Context7 MCP** was invoked directly in Codex for version and configuration docs. The earlier toolkit session also checked Context7 through a temporary MCP client.
-- **Superpowers** Test-Driven Development, Systematic Debugging, and Verification Before Completion were already present as local skills. Test-Driven Development and Verification Before Completion guided scaffolding and verification. The Supabase PostgreSQL Best Practices skill was available for future database design.
+- **Superpowers** Test-Driven Development, Systematic Debugging, and Verification Before Completion were already present as local skills. Test-Driven Development and Verification Before Completion guided scaffolding and verification. The Supabase PostgreSQL Best Practices skill guided the review of row locks and transaction boundaries.
 - **Bee** was evaluated during toolkit setup. Its reviewed integration had missing references and a workflow that conflicted with the required test-first sequence, so it was skipped.
 - AI sped up checking setup options and writing boilerplate. Executing the commands exposed assumptions about supported dependency versions and the local runtime. The assessment PDF and observed results guided the decisions.
 
-Native Codex transcripts are kept in `prompts/codex/` as they become available. The active scaffolding session still needs its complete export once it ends. Include any other relevant AI conversations in the submission using their original exports or public share links.
+Native Codex transcripts are kept in `prompts/codex/` as they become available. The transcript collection is incomplete. Before submission, reconcile all sessions with the native exports or public share links, including the final review. Only redact credentials, personal information and local paths.
 
 The local Superpowers skill files retain their upstream attribution. To reproduce the setup, check out [obra/superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7) at revision `22f0b463e7a5e579904dd6211a520321035526f7` and copy the three named directories from its `skills/` into `.agents/skills/`. The local copies are Git-ignored.
