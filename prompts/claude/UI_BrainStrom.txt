@@ -1,0 +1,158 @@
+#Pasted master prompt for claude to brainstrom design
+
+Act as an award-winning UI/UX designer, creative frontend engineer and design researcher.
+
+## Project Context
+
+I'm building an Event Ticket Booking System for the Incubyte software engineering assessment. The backend is already complete with 11 REST APIs and 253 passing tests.
+
+Our frontend stack:
+- React + TypeScript + Vite
+- Tailwind CSS
+- React Router
+- TanStack Query
+- HTML5 and CSS3
+- Additional libraries only where justified
+
+Required interfaces:
+- Login and registration
+- Event discovery with search and filters
+- Event cards and ticket booking experience
+- My Bookings and cancellation
+- Admin dashboard
+- Event creation, editing, deletion and inventory management
+
+## Your Task
+
+Research and brainstorm exceptional frontend design directions. I want this application to stand out among hundreds of other candidates' submissions.
+
+Search the internet extensively for:
+
+- Free React and Tailwind templates
+- Open-source UI component libraries
+- Individual creative components
+- Event booking website design references
+- Award-winning websites and experimental interfaces
+- Creative layouts and navigation patterns
+- Typography and colour systems
+- Interactive backgrounds, textures and animations
+- Creative ticket designs and booking experiences
+- Admin dashboard designs
+- Free icons, fonts, illustrations and photography resources
+
+Explore resources such as shadcn/ui, Magic UI, React Bits, Aceternity UI, Cult UI, ObsidianUI, Origin UI, Motion Primitives, 21st.dev, Awwwards, Mobbin, Godly, SiteInspire and lesser-known independent component libraries.
+
+Do not restrict your research to these resources. Discover unconventional and underrated alternatives.
+
+## Design Philosophy
+
+I absolutely do not want generic AI-slop design.
+
+Avoid:
+- Excessive gradients and glowing effects
+- Generic purple and blue SaaS themes
+- Unnecessary glassmorphism
+- Excessively rounded cards
+- Repetitive bento grids
+- Floating decorative elements without purpose
+- Generic hero sections
+- Cookie-cutter shadcn dashboards
+- Excessive animations
+- Designs that look like typical AI-generated applications
+
+Explore creative directions such as:
+- Editorial and magazine-inspired interfaces
+- Swiss typography and modernism
+- Contemporary festival branding
+- Digital ticket and physical ticket-inspired layouts
+- Experimental but usable navigation
+- Industrial and brutalist design
+- Premium cultural event platforms
+- Bold typography with restrained colours
+- Unexpected visual details and meaningful micro-interactions
+
+These are starting points, not limitations. Think beyond them.
+
+## Requirements
+
+Everything recommended for implementation must be free to use and compatible with our tech stack. Verify licensing and distinguish free components from paid ones.
+
+Prioritize accessibility, responsiveness, usability, performance and maintainability.
+
+The frontend must feel intentionally designed, not like a collection of unrelated components.
+
+Do not recommend copying entire applications or violating licences. Use external designs as inspiration and integrate permitted components into an original visual identity.
+
+Consider our limited development time and prioritize maximum visual impact with reasonable implementation effort.
+
+## Expected Deliverables
+
+1. A curated collection of at least 20 useful resources with direct links.
+2. Specific component recommendations, not just library names.
+3. Five genuinely distinct visual design concepts for our application.
+4. Colour palettes, typography, layouts and visual identity for each concept.
+5. Customer and admin experience recommendations.
+6. References and visual inspiration for every concept.
+7. Recommended components for every major application screen.
+8. Comparison of creativity, usability, accessibility, implementation effort and originality.
+9. Licensing and dependency considerations.
+10. Your three strongest recommended design directions with reasoning.
+
+If available, use browser tools, web search, design skills, frontend design skills and relevant MCP servers to conduct deeper research.
+
+If you have access to the existing project repository, inspect its frontend setup and docs/api.md to understand the actual product requirements.
+
+Do not install dependencies, modify source code or implement anything yet.
+
+The goal is research, discovery and creative brainstorming before we finalize the visual identity.
+
+
+
+----------------------------------------------------------------------------
+
+I'll research this and put it together as a design research doc: verified resources and licences, five concepts, screen-by-screen components and my top three picks. No repository is attached here, so I'll work from your brief.
+
+Event ticket booking: design directions
+Claude Docs
+·Only you
+
+The outline is up. Now researching component libraries, design references and their licences.
+
+All the written sections are in the doc. I'm now rendering a sample of the same event in all five styles, so you can compare them by eye.
+
+Your design research doc is ready to review and comment on. I recommend Counterfoil (ticket-inspired) with Programme's typographic event list; send me docs/api.md and I'll check it against your actual endpoints.
+
+i like the counterfoil, now one thing  as everyone also using ai how will i stand out of the crowd? so around this concept how can we be more creative?
+
+Assume others will build ticket-shaped cards too, because it's an obvious idea and AI will suggest it. You stand out through choices that come from your own observation and from how your system behaves.
+
+1. Give it a real source: the old Indian paper ticket. Think single-screen cinema and state bus tickets: thin tinted paper, a different colour per category, serial numbers, purple rubber stamps, punched holes. Collect a few real ones from family or searches and design from those, not from other websites. This is the change I'd make first.
+
+2. Make one ticket live a whole life. The same object is printed when you book, gets punched when you cancel, and fades into a keepsake once the date passes. Reviewers then see one system, not styled screens.
+
+3. Design the moment things go wrong. Someone else buys the last seats while you're confirming. The stub comes back stamped "Only 2 left", with a one-tap option to take those 2. It shows you thought about concurrency, which a visual theme can't fake.
+
+4. Show inventory as the ticket roll. In admin, each event is a roll that gets shorter as tickets sell. Raising capacity adds to the roll, and you can't cut below what's sold. Keep the exact numbers beside it.
+
+5. Add small things people don't expect:
+
+Printing the page gives a clean, cut-out ticket.
+Each booking ID generates its own security pattern, like the fine lines on printed tickets.
+"Add to calendar" downloads a file, with no backend change needed.
+
+I'd build 1, 2 and 3 well, then add printing if there's time. All five done halfway will look like decoration.
+
+Also put a short "Design decisions" section in your README, with a photo of the tickets you drew from and what you rejected. It's hard to copy, and it gives you something real to talk about in the interview.
+
+Want me to mock up the booking, cancelled and "only 2 left" states in the old-ticket style?
+
+Assume others will build ticket-shaped cards too, because it's an obvious idea and AI will suggest it. You stand out through choices that come from your own observation and from how your system behaves. 1. Give it a real source: the old Indian paper ticket. Think single-screen cinema and state bus tickets: thin tinted paper, a different colour per category, serial numbers, purple rubber stamps, punched holes. Collect a few real ones from family or searches and design from those, not from other websites. This is the change I'd make first. 2. Make one ticket live a whole life. The same object is printed when you book, gets punched when you cancel, and fades into a keepsake once the date passes. Reviewers then see one system, not styled screens. 3. Design the moment things go wrong. Someone else buys the last seats while you're confirming. The stub comes back stamped "Only 2 left", with a one-tap option to take those 2. It shows you thought about concurrency, which a visual theme can't fake. 4. Show inventory as the ticket roll. In admin, each event is a roll that gets shorter as tickets sell. Raising capacity adds to the roll, and you can't cut below what's sold. Keep the exact numbers beside it. 5. Add small things people don't expect: - Printing the page gives a clean, cut-out ticket. - Each booking ID generates its own security pattern, like the fine lines on printed tickets. - "Add to calendar" downloads a file, with no backend change needed.
+
+ok i like this concept, now will you generate the  design or give master prompt for codex as i'm using it for this project so that will make UI, for that give me all the things what we can use like components, theme, colour and design, architecture and structure, fonts. i want creative UI with best UX performance, quality, loading, security etc. do not make mistakes or miss anything necessary, do not add unnecessary  pile of thing which can slow UI and give bad UX, do not assume anything on your own for the thing you don't know.  i don't want to make another generic and AI Slop design.
+
+I'll check whether your project repo is reachable first, so the prompt rests on your real API rather than guesses.
+
+No GitHub account is linked, so I can't see your code. I'll write the prompt so Codex reads your API first and asks you about anything unclear. I'm checking a few technical facts before writing.
+
+Useful finding: Instrument Sans has no ₹ symbol, so the prompt handles prices explicitly. Now writing the prompt and rendering a visual reference for Codex to follow.
+
