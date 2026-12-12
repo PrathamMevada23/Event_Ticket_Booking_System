@@ -95,18 +95,6 @@
 .cover {
   background: var(--print);
 }
-.programme .ticket {
-  grid-template-columns: clamp(8rem, 14vw, 11rem) minmax(0, 1fr) 15% minmax(
-      13rem,
-      23%
-    );
-}
-.ticket .art {
-  color: var(--print);
-  width: 88%;
-  justify-self: center;
-  align-self: center;
-}
 .stub .primary {
   margin: 0;
   min-width: 8.5rem;
@@ -118,6 +106,9 @@
   font-size: 1rem;
 }
 .stub .primary span {
+  font: inherit;
+}
+.stub .primary > span[aria-hidden] {
   font-size: 1rem;
 }
 .ticket .stub {
@@ -390,12 +381,7 @@ dialog .danger {
   #more label:first-child {
     grid-column: 1/-1;
   }
-  .ticket .art {
-    display: none;
-  }
-  .programme .ticket {
-    grid-template-columns: 7rem minmax(0, 1fr) 11rem;
-  }
+
   .mast nav {
     gap: 1.1rem;
   }
@@ -465,13 +451,10 @@ dialog .danger {
     flex-wrap: wrap;
   }
 }
-.ticket .date .art {
-  display: none;
-}
-.ticket > .art {
-  overflow: visible;
-}
 @media (max-width: 700px) {
+  .ticket .imprint {
+    display: contents;
+  }
   .ticket .date .art {
     display: block;
     width: 60%;
@@ -493,11 +476,6 @@ dialog .danger {
 .cover .art {
   overflow: visible;
 }
-@media (min-width: 951px) {
-  .ticket > .art {
-    width: 80%;
-  }
-}
 @media (max-width: 380px) {
   .programme .programme-heading p {
     font-size: 0.68rem;
@@ -512,4 +490,250 @@ dialog .danger {
 .desk strong.long-price {
   font-size: 1rem;
   letter-spacing: -0.02em;
+}
+
+.desktop-code,
+.book-word,
+.reservation-print .meta,
+.reservation-print .art,
+.reservation-controls h3 {
+  display: none;
+}
+.programme .empty-programme,
+.archive-empty {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-left: 6px solid var(--color-accent);
+  background: var(--color-surface);
+  font-size: 1.125rem;
+}
+@media (min-width: 701px) {
+  .programme .ticket {
+    grid-template-columns: clamp(7.5rem, 13vw, 10rem) minmax(0, 1fr) minmax(
+        12rem,
+        23%
+      );
+    min-height: 172px;
+    margin-bottom: 1rem;
+  }
+  .ticket .date {
+    isolation: isolate;
+  }
+  .ticket .imprint {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+  }
+  .ticket .date .art {
+    position: absolute;
+    width: 110%;
+    bottom: -3rem;
+    right: -44%;
+    color: var(--color-paper);
+    opacity: 0.16;
+    overflow: visible;
+  }
+  .ticket .date strong {
+    font-size: clamp(3.8rem, 5.5vw, 4.8rem);
+  }
+  .ticket .details,
+  .ticket .stub {
+    padding-block: 1.25rem;
+  }
+  .ticket .details h2 {
+    margin: 0.25rem 0;
+  }
+  .ticket .inventory {
+    margin-top: 0.65rem;
+  }
+  .ticket .stub {
+    justify-content: center;
+    gap: 1.1rem;
+  }
+  .ticket .serial {
+    display: none;
+  }
+  .desktop-code,
+  .book-word {
+    display: inline;
+  }
+  .ticket .stub .primary {
+    min-width: 10.25rem;
+  }
+  .ticket .stub strong {
+    font-size: clamp(1.4rem, 2.3vw, 2rem);
+  }
+  .programme:has(.ticket),
+  .programme:has(.filters) {
+    padding-top: clamp(2rem, 3vw, 3rem);
+  }
+  .programme .programme-heading {
+    margin-bottom: 1.5rem;
+  }
+  .programme .filters {
+    margin-bottom: 1.25rem;
+  }
+}
+@media (min-width: 900px) {
+  dialog:has(.reservation) {
+    width: min(92vw, 920px);
+    padding: 0 1.6rem 1.6rem;
+  }
+  .reservation {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 2rem;
+  }
+  .reservation-print {
+    display: flex;
+    flex-direction: column;
+    background: var(--print);
+    color: var(--color-surface);
+    padding: 1.5rem;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .reservation-print .meta {
+    display: block;
+  }
+  .reservation-print h2 {
+    margin: 0.75rem 0 0;
+    font-size: 2rem;
+  }
+  .reservation-print .art {
+    display: block;
+    width: 100%;
+    height: 140px;
+    margin: 1.5rem 0;
+    overflow: visible;
+  }
+  .reservation-print p {
+    color: inherit;
+  }
+  .reservation-print p:first-of-type {
+    border-top: 1px dashed;
+    padding-top: 1rem;
+    margin-top: auto;
+  }
+  .reservation-controls {
+    align-self: center;
+    min-width: 0;
+    padding-right: 0.6rem;
+  }
+  .reservation-controls h3 {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .reservation-controls .total strong {
+    font-size: 2rem;
+  }
+  .reservation-controls .outline-button {
+    width: 100%;
+  }
+}
+
+.status-filter {
+  display: flex;
+  gap: clamp(0.75rem, 2.1vw, 2rem);
+  border-bottom: 1px solid var(--color-rule);
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.status-filter label {
+  margin: 0;
+  padding: 0.7rem 0;
+  cursor: pointer;
+  text-transform: capitalize;
+  color: var(--color-muted);
+  border-bottom: 3px solid transparent;
+}
+.status-filter label:has(:checked) {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+.status-filter label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.status-filter input.sr-only {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: none;
+}
+.archive.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 40%);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+#preview {
+  position: sticky;
+  top: 1rem;
+}
+#preview .issued {
+  margin-left: auto;
+}
+.booking-list {
+  display: grid;
+  gap: 0.875rem;
+}
+.booking-list button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  text-align: left;
+  padding: 1.15rem 1.35rem;
+  background: var(--color-surface);
+  border-left: 8px solid var(--print);
+  overflow-wrap: anywhere;
+}
+.booking-list button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.booking-list button:hover {
+  background: #fffdf7;
+}
+.booking-list strong {
+  grid-column: 1;
+  line-height: 1.15;
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+}
+.booking-list .meta,
+.row-info {
+  color: var(--color-muted);
+}
+.booking-list .meta {
+  font-size: 0.75rem;
+}
+.row-info {
+  font-size: 0.9375rem;
+}
+.booking-list .state-confirmed,
+.booking-list .state-cancelled {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  color: var(--color-success);
+}
+.booking-list .state-cancelled {
+  color: var(--color-accent);
+}
+.row-price {
+  font-weight: 600;
+  font-size: 1.125rem;
+  text-align: right;
+  max-width: 14ch;
+}
+@media (max-width: 959px) {
+  .archive .issued {
+    justify-self: center;
+  }
+  .status-filter {
+    font-size: clamp(0.875rem, 3.8vw, 1rem);
+    justify-content: space-between;
+  }
 }

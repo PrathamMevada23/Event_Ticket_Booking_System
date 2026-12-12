@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Artwork, theme } from '../../components/Artwork';
 import { Modal } from '../../components/Modal';
 import { ApiError, type Booking, type ProgrammeEvent } from '../../lib/api';
 import { price, when, numbers } from '../../lib/format';
@@ -164,99 +165,109 @@ export function Reservation({
           </button>
         </div>
       ) : (
-        <div className="desk">
-          <h2>{event.name}</h2>
-          <p>{when(event.startsAt)}</p>
-          <p>{event.venue}</p>
-          {notice && <p role="alert">{notice}</p>}
-          {blocked ? (
-            <button className="primary" onClick={uncertain ? archive : close}>
-              {uncertain ? 'Check My Bookings' : 'Back to events'}
-            </button>
-          ) : (
-            <>
-              <div className="pair availability">
-                <span>{price(event.ticketPriceMinor)} each</span>
-                <span>{numbers.format(available)} left</span>
-              </div>
-              {offerRemaining ? (
-                <button
-                  className="outline-button"
-                  onClick={() => {
-                    setInput(String(available));
-                    setOfferRemaining(false);
-                    setNotice('');
-                  }}
-                >
-                  Use {available} remaining{' '}
-                  {available === 1 ? 'ticket' : 'tickets'}
-                </button>
-              ) : (
-                <>
-                  <div className="pair">
-                    <strong>Tickets</strong>
-                    <div className="stepper">
-                      <button
-                        aria-label="Decrease tickets"
-                        disabled={busy || invalid || quantity <= 1}
-                        onClick={() => setInput(String(quantity - 1))}
-                      >
-                        −
-                      </button>
-                      <input
-                        aria-label="Ticket quantity"
-                        inputMode="numeric"
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        disabled={busy}
-                        aria-invalid={invalid}
-                        aria-describedby={
-                          invalid ? 'quantity-error' : undefined
-                        }
-                        style={{
-                          width:
-                            Math.min(12, Math.max(4, input.length + 2)) + 'ch',
-                        }}
-                      />
-                      <button
-                        aria-label="Increase tickets"
-                        disabled={busy || invalid || quantity >= available}
-                        onClick={() => setInput(String(quantity + 1))}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  {invalid && (
-                    <p role="alert" id="quantity-error">
-                      Enter a whole number from 1 to {numbers.format(available)}
-                      .
-                    </p>
-                  )}
-                  <div className="pair total" aria-live="polite">
-                    <span>Total</span>
-                    <strong
-                      className={
-                        estimate >= 1000000000000n ? 'long-price' : undefined
-                      }
-                    >
-                      {invalid ? '—' : price(estimate)}
-                    </strong>
-                  </div>
-                  <p className="fine">
-                    Price and availability are subject to confirmation.
-                  </p>
+        <div className="desk reservation">
+          <div className={'reservation-print ' + theme(event.category)}>
+            <div className="meta">
+              {event.category} / {event.eventCode}
+            </div>
+            <h2>{event.name}</h2>
+            <Artwork category={event.category} />
+            <p>{when(event.startsAt)}</p>
+            <p>{event.venue}</p>
+          </div>
+          <div className="reservation-controls">
+            <h3>Your reservation</h3>
+            {notice && <p role="alert">{notice}</p>}
+            {blocked ? (
+              <button className="primary" onClick={uncertain ? archive : close}>
+                {uncertain ? 'Check My Bookings' : 'Back to events'}
+              </button>
+            ) : (
+              <>
+                <div className="pair availability">
+                  <span>{price(event.ticketPriceMinor)} each</span>
+                  <span>{numbers.format(available)} left</span>
+                </div>
+                {offerRemaining ? (
                   <button
-                    className="primary"
-                    disabled={busy || invalid}
-                    onClick={submit}
+                    className="outline-button"
+                    onClick={() => {
+                      setInput(String(available));
+                      setOfferRemaining(false);
+                      setNotice('');
+                    }}
                   >
-                    {busy ? 'Checking booking…' : 'Confirm booking'}
+                    Use {available} remaining{' '}
+                    {available === 1 ? 'ticket' : 'tickets'}
                   </button>
-                </>
-              )}
-            </>
-          )}
+                ) : (
+                  <>
+                    <div className="pair">
+                      <strong>Tickets</strong>
+                      <div className="stepper">
+                        <button
+                          aria-label="Decrease tickets"
+                          disabled={busy || invalid || quantity <= 1}
+                          onClick={() => setInput(String(quantity - 1))}
+                        >
+                          −
+                        </button>
+                        <input
+                          aria-label="Ticket quantity"
+                          inputMode="numeric"
+                          value={input}
+                          onChange={(e) => setInput(e.target.value)}
+                          disabled={busy}
+                          aria-invalid={invalid}
+                          aria-describedby={
+                            invalid ? 'quantity-error' : undefined
+                          }
+                          style={{
+                            width:
+                              Math.min(12, Math.max(4, input.length + 2)) +
+                              'ch',
+                          }}
+                        />
+                        <button
+                          aria-label="Increase tickets"
+                          disabled={busy || invalid || quantity >= available}
+                          onClick={() => setInput(String(quantity + 1))}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                    {invalid && (
+                      <p role="alert" id="quantity-error">
+                        Enter a whole number from 1 to{' '}
+                        {numbers.format(available)}.
+                      </p>
+                    )}
+                    <div className="pair total" aria-live="polite">
+                      <span>Total</span>
+                      <strong
+                        className={
+                          estimate >= 1000000000000n ? 'long-price' : undefined
+                        }
+                      >
+                        {invalid ? '—' : price(estimate)}
+                      </strong>
+                    </div>
+                    <p className="fine">
+                      Price and availability are subject to confirmation.
+                    </p>
+                    <button
+                      className="primary"
+                      disabled={busy || invalid}
+                      onClick={submit}
+                    >
+                      {busy ? 'Checking booking…' : 'Confirm booking'}
+                    </button>
+                  </>
+                )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </Modal>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { EventTicket } from '../../components/EventTicket';
-import { IssuedTicket } from '../bookings/IssuedTicket';
+import { Archive } from '../bookings/Archive';
 import { Reservation } from '../bookings/Reservation';
 import { Cancellation } from '../bookings/Cancellation';
 import type { Booking, ProgrammeEvent, Session } from '../../lib/api';
@@ -142,7 +142,7 @@ export function Programme({
           <div className="skeleton" />
         </div>
       ) : !data.length ? (
-        <p role="status">
+        <p className="empty-programme" role="status">
           {archive
             ? 'No bookings yet. Find an event to reserve your first ticket.'
             : query
@@ -150,16 +150,11 @@ export function Programme({
               : 'No upcoming events. Check back soon for new dates.'}
         </p>
       ) : archive ? (
-        <div className="collection">
-          {bookings?.map((item) => (
-            <IssuedTicket
-              key={item.id}
-              booking={item}
-              event={byId.get(item.eventId)}
-              cancel={eventError ? undefined : () => setCancel(item)}
-            />
-          ))}
-        </div>
+        <Archive
+          bookings={bookings ?? []}
+          events={byId}
+          cancel={eventError ? undefined : setCancel}
+        />
       ) : (
         list?.map((event) => (
           <EventTicket

@@ -24,10 +24,15 @@ export function EventTicket({
         <span>{weekday.format(start)}</span>
         <strong>{day.format(start)}</strong>
         <span>{month.format(start)}</span>
-        <Artwork category={event.category} />
+        <span className="imprint">
+          <Artwork category={event.category} />
+        </span>
       </time>
       <div className="details">
-        <div className="meta">{event.category}</div>
+        <div className="meta">
+          {event.category}
+          <span className="desktop-code"> / {event.eventCode}</span>
+        </div>
         <h2>{event.name}</h2>
         <p>
           {event.venue} <span aria-hidden="true">·</span>{' '}
@@ -41,17 +46,23 @@ export function EventTicket({
           {numbers.format(event.capacity)} left
         </div>
       </div>
-      <Artwork category={event.category} />
       <div className="stub">
-        <strong>{price(event.ticketPriceMinor)}</strong>
+        <strong>
+          {event.ticketPriceMinor === 0
+            ? 'Free'
+            : price(event.ticketPriceMinor)}
+        </strong>
         <div className="serial">No. {event.eventCode}</div>
         <button
           className="primary"
           disabled={soldOut || disabled || start.getTime() <= Date.now()}
           onClick={book}
-          aria-label={'Book ' + event.name}
+          aria-label={'Book tickets for ' + event.name}
         >
-          Book <span aria-hidden="true">↗</span>
+          <span>
+            Book<span className="book-word"> tickets</span>
+          </span>{' '}
+          <span aria-hidden="true">↗</span>
         </button>
       </div>
     </article>
