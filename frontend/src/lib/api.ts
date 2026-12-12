@@ -14,7 +14,7 @@ async function request(
     | '/events'
     | `/events/search?${string}`
     | '/bookings/me'
-    | `/events/${string}/book`
+    | `/events/${string}`
     | `/bookings/${string}/cancel`,
   options: RequestInit,
 ): Promise<unknown> {
@@ -34,6 +34,11 @@ async function request(
       response.status,
       object(body) && typeof body.error === 'string' ? body.error : undefined,
     );
+  }
+  if (options.method === 'DELETE') {
+    if (response.status !== 204)
+      throw new Error('Unexpected deletion response');
+    return null;
   }
   return response.json();
 }
@@ -103,7 +108,7 @@ function count(value: unknown): value is number {
     typeof value === 'number' &&
     Number.isInteger(value) &&
     value >= 0 &&
-    value <= 2147483647
+    value <= maximum
   );
 }
 
@@ -223,5 +228,48 @@ export async function changeBooking(
       : result.status !== 'cancelled' || result.id !== operation.bookingId
   )
     throw new Error('Unexpected booking');
+  return result;
+}
+
+export const maximum = 2_147_483_647;
+export type EventDetails = Omit<
+  ProgrammeEvent,
+  'id' | 'capacity' | 'availableSeats'
+>;
+export type EventMutation =
+  | { kind: 'create'; data: EventDetails & { capacity: number } }
+  | { kind: 'edit'; id: string; data: Partial<EventDetails> }
+  | { kind: 'add'; id: string; data: { seats: number } }
+  | { kind: 'delete'; id: string };
+
+export async function changeEvent(
+  token: string,
+  operation: EventMutation,
+  signal: AbortSignal,
+) {
+  const { kind } = operation;
+  const path =
+    kind === 'create'
+      ? ('/events' as const)
+      : (`/events/${encodeURIComponent(operation.id)}${kind === 'add' ? '/add-seats' : ''}` as const);
+  const data = await request(path, {
+    method: kind === 'delete' ? 'DELETE' : kind === 'edit' ? 'PUT' : 'POST',
+    signal,
+    headers: {
+      Authorization: 'Bearer ' + token,
+      ...(kind === 'delete' ? {} : { 'Content-Type': 'application/json' }),
+    },
+    body: kind === 'delete' ? undefined : JSON.stringify(operation.data),
+  });
+  if (kind === 'delete') return null;
+  if (!object(data) || !validEvent(data.event))
+    throw new Error('Invalid event');
+  const result = data.event;
+  if (
+    kind === 'create'
+      ? result.eventCode !== operation.data.eventCode.trim().toUpperCase()
+      : result.id !== operation.id
+  )
+    throw new Error('Unexpected event');
   return result;
 }

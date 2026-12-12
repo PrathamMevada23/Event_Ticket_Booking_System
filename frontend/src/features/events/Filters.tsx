@@ -1,3 +1,4 @@
+import { minor } from '../../lib/format';
 import { useState } from 'react';
 
 const advanced = {
@@ -15,12 +16,6 @@ export function initialFilters(): FiltersState {
   return Object.fromEntries(
     Object.keys(fields).map((key) => [key, params.get(key) ?? '']),
   ) as FiltersState;
-}
-
-function minor(value: string) {
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return NaN;
-  const [whole, fraction = ''] = value.split('.');
-  return Number(whole + fraction.padEnd(2, '0'));
 }
 
 export function searchParams(filters: FiltersState) {

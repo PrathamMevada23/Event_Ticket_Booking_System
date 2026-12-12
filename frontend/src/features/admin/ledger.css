@@ -1,0 +1,390 @@
+.programme.office {
+  padding-top: clamp(1.6rem, 3vw, 3rem);
+}
+.office-heading,
+.ledger-key,
+.entry-actions,
+.projection .meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.office-heading,
+.projection .meta {
+  justify-content: space-between;
+}
+.office-heading {
+  flex-wrap: wrap;
+}
+.office-heading .primary,
+.entry-actions .primary {
+  margin: 0;
+  padding: 0.65rem 1.05rem;
+  white-space: nowrap;
+}
+.ledger-key {
+  margin: 1.75rem 0 1rem;
+  color: var(--color-muted);
+  flex-wrap: wrap;
+}
+.ledger-key span:first-child {
+  margin-right: auto;
+}
+.ink-key,
+.paper-key,
+.projection .meta span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ink-key:before,
+.paper-key:before,
+.projection .meta span:before {
+  content: '';
+  width: 0.92rem;
+  height: 0.92rem;
+  display: block;
+  background: var(--color-success);
+}
+.paper-key:before {
+  background: #d9d2c2;
+}
+.office-note {
+  color: var(--color-success);
+  padding-bottom: 1rem;
+  font-weight: 600;
+}
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 10.5rem;
+  gap: clamp(1.25rem, 2.8vw, 3rem);
+  align-items: center;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  padding: 1.35rem clamp(1rem, 2vw, 1.75rem);
+  margin-bottom: 1rem;
+}
+.entry-info {
+  padding-left: 1.1rem;
+  position: relative;
+}
+.entry-info:before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--print);
+}
+.entry-info .meta {
+  color: var(--print);
+}
+.entry-info h2,
+.admin-dialog h2 {
+  font-weight: 750;
+  line-height: 1.08;
+  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  margin: 0.4rem 0;
+}
+.entry-info p,
+.admin-dialog .context {
+  color: var(--color-muted);
+}
+.entry-info time {
+  display: block;
+}
+.entry-info strong {
+  font-size: 1.17rem;
+  display: block;
+  margin-top: 0.25rem;
+}
+.entry-actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.5rem 1rem;
+  padding-left: 1.5rem;
+  border-left: 1px dashed var(--color-rule);
+}
+.entry-actions .primary {
+  grid-column: 1/-1;
+}
+.entry-actions .text-action {
+  font-size: 0.98rem;
+}
+.entry-actions .text-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.danger,
+.admin-dialog small[id] {
+  color: var(--color-accent);
+}
+/* Each repeat is a printed ticket. A continuous ink layer preserves partial tickets. */
+.ticket-roll {
+  --pitch: 2.5%;
+  height: clamp(3rem, 4.2vw, 4rem);
+  position: relative;
+  background: #d9d2c2;
+  mask:
+    radial-gradient(circle at top, transparent 2.3px, black 2.8px) 0 0 /
+      var(--pitch) 100%,
+    radial-gradient(circle at bottom, transparent 2.3px, black 2.8px) 0 0 /
+      var(--pitch) 100%,
+    linear-gradient(
+        to right,
+        transparent 1px,
+        black 1px calc(100% - 1px),
+        transparent 0
+      )
+      0 0 / var(--pitch) 100%;
+  mask-composite: intersect;
+}
+.ticket-roll.no-stock {
+  background: transparent;
+  border-block: 1px dashed var(--color-rule);
+  mask: none;
+}
+.ticket-roll span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-success);
+}
+.ticket-roll:after {
+  content: '';
+  position: absolute;
+  inset: 68% 0 auto;
+  height: 2px;
+  background: radial-gradient(
+      circle,
+      var(--color-surface) 0.85px,
+      transparent 1.1px
+    )
+    0 0/4px 2px;
+}
+.ticket-roll .extension,
+.projection .meta span:before {
+  left: auto;
+  right: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-success) 0 2px,
+    #c6d7c7 2px 5px
+  );
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.counts dt,
+.tally dt {
+  font: 0.75rem/1.45 var(--font-mono);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.counts dd,
+.tally dd {
+  font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.counts div:last-child dd,
+.projection dd {
+  color: var(--color-success);
+}
+dialog:has(.admin-dialog) {
+  width: min(94vw, 560px);
+}
+dialog:has(.event-form) {
+  width: min(94vw, 680px);
+}
+.admin-dialog form {
+  width: 100%;
+}
+.admin-dialog .destroy {
+  width: auto;
+}
+.admin-dialog form .primary {
+  margin-top: 1rem;
+}
+.admin-dialog .context {
+  margin: 0.4rem 0 1.25rem;
+}
+.admin-dialog [role='alert'] {
+  margin: 0.75rem 0;
+  border-left: 3px solid;
+  padding-left: 0.75rem;
+}
+.admin-dialog .destroy {
+  background: var(--color-accent);
+}
+.admin-dialog .destroy:hover {
+  background: var(--color-ink);
+}
+.admin-dialog .pair button {
+  margin-top: 1.25rem;
+}
+.admin-dialog input {
+  min-width: 0;
+  display: block;
+}
+.admin-dialog label {
+  margin-top: 0.75rem;
+}
+.admin-dialog small {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.93rem;
+}
+.event-form {
+  display: grid;
+  gap: 0.9rem 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.event-form label {
+  margin-top: 0;
+}
+.event-form .startsAt,
+.event-form .primary {
+  grid-column: 1/-1;
+}
+.event-form .primary {
+  margin-top: 0.5rem;
+}
+.projection {
+  padding: 1rem;
+  margin: 1rem 0;
+  background: var(--color-surface);
+}
+.projection .meta {
+  color: var(--color-success);
+  flex-wrap: wrap;
+}
+.projection .ticket-roll {
+  margin: 0.8rem 0;
+  height: 3rem;
+}
+.tally {
+  align-items: flex-start;
+}
+.tally div:last-child {
+  text-align: right;
+}
+.large-counts {
+  grid-template-columns: 1fr;
+  gap: 0.2rem;
+}
+.large-counts div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.large-counts dd {
+  font-size: 1rem;
+}
+@media (max-width: 1080px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 1.1rem 1.5rem;
+  }
+  .entry-actions {
+    display: flex;
+    grid-column: 1/-1;
+    border-left: none;
+    border-top: 1px solid var(--color-rule);
+    padding: 0.75rem 0 0;
+    gap: 1.4rem;
+  }
+  .entry-actions .primary {
+    order: 1;
+  }
+  .entry-actions .danger {
+    margin-left: auto;
+  }
+  .ticket-roll {
+    --pitch: 5%;
+  }
+}
+@media (max-width: 700px) {
+  .office-heading h1 {
+    font-size: clamp(2rem, 7vw, 2.4rem);
+  }
+  .office-heading .primary,
+  .entry-actions .primary {
+    font-size: 1rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .ledger-key {
+    font-size: 0.7rem;
+    gap: 0.6rem;
+    margin: 1.25rem 0 0.8rem;
+  }
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+    gap: 0.85rem;
+  }
+  .entry-actions {
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .entry-info {
+    padding-left: 0.9rem;
+  }
+  .counts dt,
+  .tally dt {
+    letter-spacing: 0;
+    font-size: 0.7rem;
+  }
+  .counts div:last-child {
+    text-align: right;
+  }
+  .counts div:nth-child(2) {
+    text-align: center;
+  }
+  .counts {
+    margin-top: 0.6rem;
+  }
+  .event-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+  .event-form input {
+    padding: 0.55rem 0.8rem;
+  }
+  .admin-dialog .context {
+    margin-bottom: 0.75rem;
+  }
+  .projection {
+    padding: 0.75rem;
+  }
+  .projection .meta {
+    font-size: 0.72rem;
+    gap: 0.4rem;
+  }
+}
+@media (max-width: 440px) {
+  .office-heading h1 {
+    font-size: 1.78rem;
+  }
+  .office-heading {
+    gap: 0.85rem;
+  }
+  .office-heading .primary,
+  .entry-actions .primary {
+    font-size: 0.94rem;
+    padding: 0.5rem 0.62rem;
+  }
+  .ledger-key span:first-child {
+    flex-basis: 100%;
+  }
+  .entry-actions .text-action {
+    font-size: 0.9rem;
+  }
+  .mast nav[aria-label='Administrator'] {
+    gap: 1rem;
+    font-size: 0.95rem;
+    flex-wrap: wrap;
+  }
+}

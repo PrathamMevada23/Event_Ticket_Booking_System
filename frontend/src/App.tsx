@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
+import { BoxOffice } from './features/admin/BoxOffice';
 import { Entrance } from './features/auth/Entrance';
 import { Programme } from './features/events/Programme';
 import type { Session } from './lib/api';
@@ -43,6 +44,7 @@ export function App() {
     return () => clearTimeout(timer);
   }, [session, endSession]);
 
+  const admin = session?.role === 'admin';
   const archive = page === '/bookings';
   function link(path: string, label: string) {
     return (
@@ -75,9 +77,10 @@ export function App() {
         </div>
         {session ? (
           <>
-            <nav aria-label="Customer">
+            <nav aria-label={admin ? 'Administrator' : 'Customer'}>
               {link('/events', 'Events')}
               {link('/bookings', 'My Bookings')}
+              {admin && link('/admin', 'Box Office')}
             </nav>
             <button className="text-action" onClick={() => endSession(false)}>
               Sign out <span aria-hidden="true">↗</span>
@@ -88,7 +91,9 @@ export function App() {
         )}
       </header>
       <main ref={main}>
-        {session ? (
+        {admin && page === '/admin' ? (
+          <BoxOffice token={session.token} endSession={endSession} />
+        ) : session ? (
           <Programme
             archive={archive}
             openArchive={() => navigate('/bookings')}
@@ -111,7 +116,13 @@ export function App() {
                   result ? '' : 'Account created. Sign in to continue.',
                 );
                 setSession(result);
-                navigate(result ? '/events' : '/login');
+                navigate(
+                  result?.role === 'admin'
+                    ? '/admin'
+                    : result
+                      ? '/events'
+                      : '/login',
+                );
               }}
             />
           </>

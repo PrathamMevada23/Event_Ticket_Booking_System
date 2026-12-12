@@ -22,3 +22,9 @@ export function when(value: string) {
     date.format(instant) + ' · ' + time.format(instant).toUpperCase() + ' IST'
   );
 }
+
+export function minor(value: string) {
+  if (!/^\d+(\.\d{1,2})?$/.test(value)) return NaN;
+  const [whole, fraction = ''] = value.split('.');
+  return Number(whole + fraction.padEnd(2, '0'));
+}
