@@ -1,3 +1,4 @@
+import type { BrowserPolicy } from '../auth/browser.js';
 import express, { type ErrorRequestHandler } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -44,9 +45,13 @@ const sendBookingError: ErrorRequestHandler = (
   response.status(500).json({ error: 'Booking request failed' });
 };
 
-export function createBookingsRouter(pool: Pool, jwtSecret: string) {
+export function createBookingsRouter(
+  pool: Pool,
+  jwtSecret: string,
+  policy: BrowserPolicy,
+) {
   const router = express.Router();
-  const authenticate = createAuthenticationMiddleware(jwtSecret);
+  const authenticate = createAuthenticationMiddleware(jwtSecret, policy);
   const readJson = readJsonBody('Invalid booking input');
 
   router.post(

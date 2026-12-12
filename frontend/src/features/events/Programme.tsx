@@ -20,7 +20,7 @@ export function Programme({
   archive,
   openArchive,
 }: Props) {
-  const customer = useCustomer(session.token, endSession, archive);
+  const customer = useCustomer(session.userId, endSession, archive);
   const { events, bookings, search, eventError, historyError, refresh } =
     customer;
   const [values, setValues] = useState(initialFilters);

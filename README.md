@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-Software Craftsperson Internship assessment for Incubyte. The Express and PostgreSQL backend implements all 11 assessment routes for authentication, events, and bookings. The React frontend currently contains the development shell. See the [API contract](docs/api.md) for integration details and the [backend test report](docs/test-report.md) for verification results.
+Software Craftsperson Internship assessment for Incubyte. The Express and PostgreSQL backend implements all 11 assessment routes for authentication, events, and bookings. The Counterfoil frontend provides customer booking and administrator inventory workflows. Two additional endpoints restore and clear browser sessions. See the [API contract](docs/api.md) for integration details and the [backend test report](docs/test-report.md) for verification results.
 
 ## Stack and prerequisites
 
@@ -78,7 +78,13 @@ npm ci
 npm run dev
 ```
 
-Open [the development frontend](http://127.0.0.1:5173). The dev server forwards relative `/api` requests to Express. Use `npm run build` to compile the app and `npm run preview` to preview its static output.
+Open [the development frontend](http://127.0.0.1:5173). The dev server forwards relative `/api` requests to Express. Use `npm run build` to compile the app. For a local preview on a different port, restart the API with APP_ORIGIN matching the exact preview origin. Keep the same loopback hostname throughout.
+
+## Browser deployment
+
+Serve `frontend/dist` and proxy `/api` to Express at one HTTPS origin. Route direct GETs for `/login`, `/register`, `/events`, `/bookings` and `/admin` to `index.html`. Keep API errors outside the SPA fallback. Preserve Origin, Cookie, Set-Cookie and X-Counterfoil headers. Disable shared caching for private responses. Keep CORS closed.
+
+Set `NODE_ENV=production`, `APP_ORIGIN=https://your-public-host.example` (no path or trailing slash), a stable secret and the database URL on the server. Missing or unsafe production origins prevent startup. The current API listens on loopback and needs a co-located proxy or a separate hosting adapter for public ingress. Vite's dev proxy is not included in the build. See [browser authentication](docs/browser-auth-proposal.md) for cookie scope, expiry and the planned hosting configuration.
 
 ## Environment
 
@@ -88,6 +94,7 @@ Open [the development frontend](http://127.0.0.1:5173). The dev server forwards 
 | `POSTGRES_TEST_PASSWORD`, `POSTGRES_TEST_PORT`        | Root `.env`                           | Isolated PostgreSQL test service settings                     |
 | `PORT`                                                | `backend/.env`                        | Local HTTP port, default `3000`                               |
 | `DATABASE_URL`                                        | `backend/.env`                        | Development PostgreSQL connection for the API and migrations  |
+| `APP_ORIGIN` | Backend environment or `backend/.env` | Defaults to `http://127.0.0.1:5173` locally. Required HTTPS origin in production. |
 | `JWT_SECRET`                                          | Backend environment or `backend/.env` | Required JWT signing secret with at least 32 bytes            |
 | `TEST_DATABASE_URL`                                   | `backend/.env.test`                   | Explicit connection for PostgreSQL integration tests          |
 | `API_PROXY_TARGET`                                    | `frontend/.env`                       | Vite proxy target. Match the backend port if you override it. |

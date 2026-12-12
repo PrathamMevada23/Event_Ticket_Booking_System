@@ -1,3 +1,4 @@
+import { cookieClient } from './browser-session';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from '../src/App';
@@ -6,25 +7,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function customerToken() {
-  const iat = Math.floor(Date.now() / 1000);
-  const claims = {
-    sub: crypto.randomUUID(),
-    role: 'customer',
-    iss: 'event-booking-api',
-    aud: 'event-booking-client',
-    iat,
-    exp: iat + 3600,
-  };
-  const encode = (value: object) =>
-    Buffer.from(JSON.stringify(value)).toString('base64url');
-  return `${encode({ alg: 'HS256' })}.${encode(claims)}.test`;
-}
-
 test('signing in opens the protected programme with the current price and seat count', async () => {
   const email = 'reader@example.test';
   const password = crypto.randomUUID();
-  const token = customerToken();
+  const client = cookieClient();
   const event = {
     id: crypto.randomUUID(),
     eventCode: 'CF-019',
@@ -49,14 +35,16 @@ test('signing in opens the protected programme with the current price and seat c
         throw new Error('Unexpected API origin');
 
       if (url.pathname === '/api/auth/login' && request.method === 'POST') {
-        const body = await request.json();
-        if (body.email === email && body.password === password)
-          return Response.json({ token });
+        const body = await request.clone().json();
+        if (body.email !== email || body.password !== password)
+          return new Response(null, { status: 401 });
       }
+      const auth = client.auth(request);
+      if (auth) return auth;
       if (
         url.pathname === '/api/events' &&
         request.method === 'GET' &&
-        request.headers.get('Authorization') === `Bearer ${token}`
+        client.authorized(request)
       ) {
         return Response.json({ events: [event] });
       }
@@ -65,7 +53,7 @@ test('signing in opens the protected programme with the current price and seat c
   );
 
   render(<App />);
-  fireEvent.change(screen.getByLabelText(/email/i), {
+  fireEvent.change(await screen.findByLabelText(/email/i), {
     target: { value: email },
   });
   fireEvent.change(screen.getByLabelText(/^password$/i), {

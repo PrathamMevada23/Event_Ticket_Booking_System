@@ -10,7 +10,7 @@ import {
 } from '../../lib/api';
 
 export function useCustomer(
-  token: string,
+  userId: string,
   endSession: (expired: boolean) => void,
   archive: boolean,
 ) {
@@ -26,7 +26,7 @@ export function useCustomer(
     const controller = new AbortController();
     lifetime.current = controller;
     return () => controller.abort();
-  }, [token]);
+  }, [userId]);
 
   // Old responses (including 401s) must never affect a subsequent session.
   const run = useCallback(
@@ -54,7 +54,7 @@ export function useCustomer(
     const version = ++eventsVersion.current;
     setEventError('');
     try {
-      const fresh = await run((signal) => getEvents(token, signal));
+      const fresh = await run((signal) => getEvents(userId, signal));
       if (eventsVersion.current === version) setEvents(fresh);
       return fresh;
     } catch (error) {
@@ -66,19 +66,19 @@ export function useCustomer(
         );
       throw error;
     }
-  }, [run, token]);
+  }, [run, userId]);
 
   const loadHistory = useCallback(async () => {
     const version = ++historyVersion.current;
     setHistoryError('');
     try {
-      const fresh = await run((signal) => getBookings(token, signal));
+      const fresh = await run((signal) => getBookings(userId, signal));
       if (historyVersion.current === version) setBookings(fresh);
     } catch {
       if (historyVersion.current === version)
         setHistoryError('Couldn’t refresh My Bookings. Check your connection.');
     }
-  }, [run, token]);
+  }, [run, userId]);
 
   function refresh() {
     void loadEvents().catch(() => {});
@@ -92,12 +92,12 @@ export function useCustomer(
   const search = useCallback(
     (query: string, abort: AbortSignal) =>
       run((signal) =>
-        getEvents(token, AbortSignal.any([signal, abort]), query),
+        getEvents(userId, AbortSignal.any([signal, abort]), query),
       ),
-    [run, token],
+    [run, userId],
   );
   function mutate(operation: Operation) {
-    return run((signal) => changeBooking(token, signal, operation));
+    return run((signal) => changeBooking(userId, signal, operation));
   }
   async function cancel(booking: Booking) {
     const updated = await mutate({ bookingId: booking.id });

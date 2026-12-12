@@ -15,7 +15,7 @@ export type Action =
   | { kind: 'edit' | 'add' | 'delete'; event: ProgrammeEvent };
 type Props = {
   action: Action;
-  token: string;
+  userId: string;
   close: () => void;
   expired: () => void;
   refresh: () => void;
@@ -74,7 +74,7 @@ function failure(reason: unknown, action: Action) {
 
 export function AdminDialog({
   action,
-  token,
+  userId,
   close,
   expired,
   refresh,
@@ -91,7 +91,7 @@ export function AdminDialog({
     setIssue(undefined);
     setBusy(true);
     try {
-      const event = await changeEvent(token, operation, controller.signal);
+      const event = await changeEvent(userId, operation, controller.signal);
       if (controller.signal.aborted) return;
       // Capacity can only increase. A competing booking changes availability alone.
       if (

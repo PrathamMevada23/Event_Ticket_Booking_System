@@ -4,12 +4,13 @@ import { z } from 'zod';
 const algorithm = 'HS256';
 const issuer = 'event-booking-api';
 const audience = 'event-booking-client';
-const lifetimeSeconds = 3600;
+export const lifetimeSeconds = 3600;
 
 const identityClaims = z.object({
   sub: z.uuid(),
   role: z.enum(['customer', 'admin']),
   iat: z.number(),
+  exp: z.number(),
 });
 
 export type Role = z.infer<typeof identityClaims>['role'];
@@ -40,6 +41,6 @@ export async function verifyAccessToken(token: string, jwtSecret: string) {
       requiredClaims: ['sub', 'role', 'iat', 'exp'],
     },
   );
-  const { sub, role } = identityClaims.parse(payload);
-  return { userId: sub, role };
+  const { sub, role, exp } = identityClaims.parse(payload);
+  return { userId: sub, role, exp };
 }

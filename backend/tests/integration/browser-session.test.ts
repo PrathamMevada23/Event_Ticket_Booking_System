@@ -312,3 +312,55 @@ test('same-origin cookies support the real booking lifecycle with owner isolatio
     .set(owner)
     .expect(200);
 });
+
+test('session inspection rejects duplicate cookies and mixed cookie and bearer identities', async () => {
+  await api
+    .get(session)
+    .set('Cookie', customer.cookie + '; ' + admin.cookie)
+    .expect(401);
+  await api
+    .get(session)
+    .set('Cookie', customer.cookie)
+    .set('Authorization', 'Bearer ' + admin.token)
+    .expect(401);
+});
+
+test('admin cookies have ordinary customer search and booking rights for their own reservations', async () => {
+  const headers = {
+    Cookie: admin.cookie,
+    Origin: origin,
+    'X-Counterfoil': admin.id,
+  };
+  const name = randomUUID();
+  const created = await api
+    .post('/api/events')
+    .set(headers)
+    .send({
+      eventCode: name,
+      name,
+      venue: 'Hall',
+      category: 'Music',
+      startsAt: '2099-03-01T12:00:00Z',
+      capacity: 5,
+      ticketPriceMinor: 100,
+    })
+    .expect(201);
+  const id = created.body.event.id;
+  const search = await api
+    .get('/api/events/search')
+    .query({ name })
+    .set(headers)
+    .expect(200);
+  expect(search.body.events[0].id).toBe(id);
+  const booked = await api
+    .post('/api/events/' + id + '/book')
+    .set(headers)
+    .send({ tickets: 1 })
+    .expect(201);
+  const mine = await api.get('/api/bookings/me').set(headers).expect(200);
+  expect(mine.body.bookings).toContainEqual(booked.body.booking);
+  await api
+    .post('/api/bookings/' + booked.body.booking.id + '/cancel')
+    .set(headers)
+    .expect(200);
+});

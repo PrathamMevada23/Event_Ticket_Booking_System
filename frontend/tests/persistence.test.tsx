@@ -307,3 +307,26 @@ test('a restored customer submits a booking with the expected account header and
   expect(posts[0].credentials).not.toBe('omit');
   expect(await posts[0].json()).toEqual({ tickets: 2 });
 });
+
+test('a hidden administrator tab discards private content on an account change notification', async () => {
+  let current = identity('admin');
+  browserApi((path) =>
+    path === sessionPath ? Response.json(current) : empty(),
+  );
+  visit('/admin');
+  await screen.findByRole('heading', { name: /inventory ledger/i });
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+  current = identity('customer');
+  const channel = new BroadcastChannel('counterfoil-session');
+  try {
+    channel.postMessage('changed');
+    await screen.findByText(/active account changed/i);
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(
+      screen.queryByRole('heading', { name: /inventory ledger/i }),
+    ).toBeNull();
+    expect(location.pathname).toBe('/login');
+  } finally {
+    channel.close();
+  }
+});

@@ -14,14 +14,15 @@ const labels = {
 };
 type Key = keyof typeof labels;
 const keys = Object.keys(labels) as Key[];
+// Native datetime-local controls need a timezone-free value on the IST clock.
+function istMinute(ms: number) {
+  return new Date(ms + 330 * 60000).toISOString().slice(0, 16);
+}
 function initial(event?: ProgrammeEvent) {
   const price = event?.ticketPriceMinor;
-  // datetime-local has no timezone. Always show the venue clock in IST.
   const start = event
-    ? new Date(Date.parse(event.startsAt) + 330 * 60000)
-        .toISOString()
-        .slice(0, 16)
-    : '';
+    ? istMinute(Date.parse(event.startsAt))
+    : istMinute(Date.now() + 86400000).slice(0, 10) + 'T19:00';
   return {
     eventCode: event?.eventCode ?? '',
     name: event?.name ?? '',
@@ -44,6 +45,10 @@ export function EventForm({
   const [original] = useState(() => initial(event));
   const [fields, setFields] = useState(original);
   const [checked, setChecked] = useState(false);
+  const [minimum, setMinimum] = useState(() => istMinute(Date.now() + 60000));
+  function refreshMinimum() {
+    setMinimum(istMinute(Date.now() + 60000));
+  }
   const price = minor(fields.ticketPriceMinor);
   const capacity = Number(fields.capacity);
   const time = Date.parse(fields.startsAt + '+05:30');
@@ -72,6 +77,13 @@ export function EventForm({
       onSubmit={(e) => {
         e.preventDefault();
         setChecked(true);
+        refreshMinimum();
+        if (time <= Date.now()) {
+          e.currentTarget
+            .querySelector<HTMLInputElement>('#field-startsAt')
+            ?.focus();
+          return;
+        }
         if (first) {
           document.getElementById('field-' + first)?.focus();
           return;
@@ -111,6 +123,8 @@ export function EventForm({
             <input
               id={id}
               name={key}
+              min={key === 'startsAt' ? minimum : undefined}
+              onFocus={key === 'startsAt' ? refreshMinimum : undefined}
               required
               disabled={busy}
               type={key === 'startsAt' ? 'datetime-local' : 'text'}

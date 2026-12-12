@@ -1,8 +1,8 @@
-# Stage 3B · Browser authentication proposal
+# Stage 3B · Browser authentication
 
-**RED review only.** [The current contract](api.md) still applies. Retain the 11 assessment endpoints and the existing one-hour HS256 JWT with its signature, issuer, audience and expiry checks. Add two browser endpoints and an opt-in login response. No new dependency, database table, refresh token or sliding expiry.
+The [API contract](api.md) retains the 11 assessment endpoints and the existing one-hour HS256 JWT with its signature, issuer, audience and expiry checks. It adds two browser endpoints and an opt-in login response. No new dependency, database table, refresh token or sliding expiry.
 
-## Proposed browser contract
+## Browser contract
 
 | Request | Result |
 | --- | --- |
@@ -27,7 +27,7 @@ Use `Cache-Control: no-store` for authentication responses and private data. Unm
 1. Begin with an accessible session check before rendering sign-in or fetching private content. Restore permitted routes, including validated Events filters, for the same signed-in account. Use Events for customers and Box Office for administrators by default. Never follow an arbitrary redirect parameter.
 2. With no valid session, replace a protected URL and its query and fragment with `/login`. Keep intentional registration accessible. On transient restore failure show a retry action. Discard private state on expiry or a protected 401.
 3. After confirmed registration, submit the same credentials once to browser login and verify the cookie through GET session. Confirm the registered customer identity before opening Events. If signing in or confirming the cookie fails, clear the password and explain that the account exists. Offer sign-in without repeating registration.
-4. On logout or account change, unmount private content, abort outstanding work and ignore late results. Hide private data immediately. If logout fails, warn that the browser session may remain active and offer a retry. Revalidate on tab return to catch account changes. Never replay a booking or admin mutation.
+4. On logout or account change, unmount private content, abort outstanding work and ignore late results. Hide private data immediately. If logout fails, warn that the browser session may remain active and offer a retry. Revalidate on tab return and on same-origin BroadcastChannel notifications, including in hidden tabs. Notifications carry no identity or credentials. Never replay a booking or admin mutation.
 
 ## Deployment
 
@@ -37,4 +37,4 @@ For the planned [Render web service](https://render.com/docs/web-services) confi
 
 ## Test migration
 
-The previous Stage 1 temporary browser check waited for the email input after reload. The committed frontend suite had no equivalent refresh assertion. Its separate registration test required returning to sign-in. Stage 3B replaces that expectation and adds permanent remount, filtered-route and fallback coverage. During GREEN, adapt the existing synchronous sign-in helpers and bearer-only browser fixtures to await restoration and assert cookie-mode requests. Preserve their functional assertions and the backend bearer tests.
+The previous Stage 1 temporary browser check waited for the email input after reload. The committed frontend suite had no equivalent refresh assertion. Its separate registration test required returning to sign-in. Stage 3B replaces that expectation and adds permanent remount, filtered-route and fallback coverage. The browser fixtures now await restoration and check cookie requests. The backend bearer tests remain in place.

@@ -1,3 +1,4 @@
+import { cookieClient } from '../browser-session';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, vi } from 'vitest';
 import { App } from '../../src/App';
@@ -36,16 +37,7 @@ export function start({
   write,
   role = 'admin',
 }: Options = {}) {
-  const now = Math.floor(Date.now() / 1000);
-  const claims = {
-    sub: crypto.randomUUID(),
-    role,
-    iat: now,
-    exp: now + 3600,
-    iss: 'event-booking-api',
-    aud: 'event-booking-client',
-  };
-  const token = 'header.' + btoa(JSON.stringify(claims)) + '.test';
+  const client = cookieClient(role);
   const writes: Write[] = [];
   const reads: string[] = [];
   vi.stubGlobal(
@@ -57,9 +49,9 @@ export function start({
       );
       const url = new URL(req.url);
       if (url.origin !== location.origin) throw new Error('Unexpected origin');
-      if (req.method === 'POST' && url.pathname === '/api/auth/login')
-        return Response.json({ token });
-      const authorized = req.headers.get('Authorization') === 'Bearer ' + token;
+      const auth = client.auth(req);
+      if (auth) return auth;
+      const authorized = client.authorized(req);
       if (req.method === 'GET') {
         reads.push(url.pathname + url.search);
         if (!authorized) return error(401, 'Unauthorized');
@@ -94,7 +86,7 @@ export const button = (name: RegExp) =>
   screen.getByRole<HTMLButtonElement>('button', { name });
 export const office = /box office|inventory ledger|admin/i;
 export async function login() {
-  change(screen.getByLabelText(/email/i), 'desk@example.test');
+  change(await screen.findByLabelText(/email/i), 'desk@example.test');
   change(screen.getByLabelText(/^password$/i), crypto.randomUUID());
   fireEvent.click(button(/sign in/i));
   await screen.findByRole('button', { name: /sign out/i });

@@ -11,8 +11,8 @@ import { TicketRoll, Counts } from './TicketRoll';
 import { AdminDialog, type Action } from './AdminDialog';
 import './ledger.css';
 
-type Props = { token: string; endSession: (expired: boolean) => void };
-export function BoxOffice({ token, endSession }: Props) {
+type Props = { userId: string; endSession: (expired: boolean) => void };
+export function BoxOffice({ userId, endSession }: Props) {
   const [events, setEvents] = useState<ProgrammeEvent[]>();
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -21,7 +21,7 @@ export function BoxOffice({ token, endSession }: Props) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    getEvents(token, signal)
+    getEvents(userId, signal)
       .then((items) => {
         if (!signal.aborted) setEvents(items);
       })
@@ -37,7 +37,7 @@ export function BoxOffice({ token, endSession }: Props) {
           );
       });
     return () => controller.abort();
-  }, [token, endSession, revision]);
+  }, [userId, endSession, revision]);
 
   function refresh() {
     setAction(undefined);
@@ -154,7 +154,7 @@ export function BoxOffice({ token, endSession }: Props) {
       {action && (
         <AdminDialog
           action={action}
-          token={token}
+          userId={userId}
           close={() => setAction(undefined)}
           expired={() => endSession(true)}
           refresh={refresh}

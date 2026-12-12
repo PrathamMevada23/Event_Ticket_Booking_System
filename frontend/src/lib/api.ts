@@ -9,6 +9,8 @@ export class ApiError extends Error {
 
 async function request(
   path:
+    | '/auth/session'
+    | '/auth/logout'
     | '/auth/login'
     | '/auth/register'
     | '/events'
@@ -21,6 +23,7 @@ async function request(
   const response = await fetch('/api' + path, {
     ...options,
     mode: 'same-origin',
+    credentials: 'same-origin',
     redirect: 'error',
     cache: 'no-store',
     signal: AbortSignal.any([
@@ -35,9 +38,13 @@ async function request(
       object(body) && typeof body.error === 'string' ? body.error : undefined,
     );
   }
-  if (options.method === 'DELETE') {
+  if (
+    options.method === 'DELETE' ||
+    path === '/auth/login' ||
+    path === '/auth/logout'
+  ) {
     if (response.status !== 204)
-      throw new Error('Unexpected deletion response');
+      throw new Error('Expected an empty success response');
     return null;
   }
   return response.json();
@@ -48,47 +55,76 @@ function object(value: unknown): value is Record<string, unknown> {
 }
 
 export type Session = {
-  token: string;
+  userId: string;
   expires: number;
   role: 'admin' | 'customer';
 };
+
+export async function restore(signal?: AbortSignal): Promise<Session | null> {
+  const data = await request('/auth/session', { signal });
+  if (
+    !object(data) ||
+    !object(data.user) ||
+    typeof data.user.id !== 'string' ||
+    !data.user.id.trim() ||
+    (data.user.role !== 'admin' && data.user.role !== 'customer') ||
+    !timestamp(data.expiresAt)
+  )
+    return null;
+  const expires = Date.parse(data.expiresAt);
+  if (expires <= Date.now()) return null;
+  return { userId: data.user.id, role: data.user.role, expires };
+}
+
+const browser = { 'X-Counterfoil': 'browser' };
+export async function logout() {
+  await request('/auth/logout', { method: 'POST', headers: browser });
+}
 
 export async function authenticate(
   register: boolean,
   email: string,
   password: string,
 ): Promise<Session | null> {
-  const data = await request(register ? '/auth/register' : '/auth/login', {
+  const options = {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...browser, 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
-  });
-  if (!object(data)) throw new Error('Invalid response');
+  };
+  let registeredId: string | undefined;
   if (register) {
+    const data = await request('/auth/register', options);
     if (
+      !object(data) ||
       !object(data.user) ||
       data.user.role !== 'customer' ||
+      typeof data.user.email !== 'string' ||
       typeof data.user.id !== 'string' ||
-      typeof data.user.email !== 'string'
+      !data.user.id
     )
-      throw new Error('Invalid user');
-    return null;
+      throw new Error('Invalid registration response');
+    registeredId = data.user.id;
   }
-  const token = data.token;
-  if (typeof token !== 'string' || token.split('.').length !== 3)
-    throw new Error('Invalid session');
-  // Claims drive display and expiry only. Express verifies every protected request.
-  const claims: unknown = JSON.parse(
-    atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')),
-  );
-  if (
-    !object(claims) ||
-    (claims.role !== 'customer' && claims.role !== 'admin') ||
-    typeof claims.exp !== 'number' ||
-    claims.exp * 1000 <= Date.now()
-  )
-    throw new Error('Invalid claims');
-  return { token, role: claims.role, expires: claims.exp * 1000 };
+  try {
+    await request('/auth/login', options);
+  } catch (error) {
+    if (registeredId) return null;
+    throw error;
+  }
+  try {
+    const session = await restore();
+    if (
+      !session ||
+      (registeredId &&
+        (session.userId !== registeredId || session.role !== 'customer'))
+    )
+      throw new Error('Could not confirm session');
+    return session;
+  } catch (error) {
+    // Do not offer to repeat a registration the server has already confirmed.
+    if (registeredId) return null;
+    throw new Error('Could not confirm session', { cause: error });
+  }
 }
 
 export type ProgrammeEvent = {
@@ -129,13 +165,13 @@ function validEvent(value: unknown): value is ProgrammeEvent {
 }
 
 export async function getEvents(
-  token: string,
+  userId: string,
   signal: AbortSignal,
   query = '',
 ): Promise<ProgrammeEvent[]> {
   const data = await request(query ? `/events/search?${query}` : '/events', {
     signal,
-    headers: { Authorization: 'Bearer ' + token },
+    headers: { 'X-Counterfoil': userId },
   });
   if (
     !object(data) ||
@@ -156,7 +192,7 @@ export type Booking = {
   cancelledAt: string | null;
 };
 
-function timestamp(value: unknown) {
+function timestamp(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     value.endsWith('Z') &&
@@ -179,12 +215,12 @@ function validBooking(value: unknown): value is Booking {
 }
 
 export async function getBookings(
-  token: string,
+  userId: string,
   signal: AbortSignal,
 ): Promise<Booking[]> {
   const data = await request('/bookings/me', {
     signal,
-    headers: { Authorization: 'Bearer ' + token },
+    headers: { 'X-Counterfoil': userId },
   });
   if (
     !object(data) ||
@@ -198,7 +234,7 @@ export async function getBookings(
 export type Operation =
   { eventId: string; tickets: number } | { bookingId: string };
 export async function changeBooking(
-  token: string,
+  userId: string,
   signal: AbortSignal,
   operation: Operation,
 ) {
@@ -211,7 +247,7 @@ export async function changeBooking(
       signal,
       method: 'POST',
       headers: {
-        Authorization: 'Bearer ' + token,
+        'X-Counterfoil': userId,
         ...(book ? { 'Content-Type': 'application/json' } : {}),
       },
       body: book ? JSON.stringify({ tickets: operation.tickets }) : undefined,
@@ -243,7 +279,7 @@ export type EventMutation =
   | { kind: 'delete'; id: string };
 
 export async function changeEvent(
-  token: string,
+  userId: string,
   operation: EventMutation,
   signal: AbortSignal,
 ) {
@@ -256,7 +292,7 @@ export async function changeEvent(
     method: kind === 'delete' ? 'DELETE' : kind === 'edit' ? 'PUT' : 'POST',
     signal,
     headers: {
-      Authorization: 'Bearer ' + token,
+      'X-Counterfoil': userId,
       ...(kind === 'delete' ? {} : { 'Content-Type': 'application/json' }),
     },
     body: kind === 'delete' ? undefined : JSON.stringify(operation.data),

@@ -1,3 +1,4 @@
+import type { BrowserPolicy } from '../auth/browser.js';
 import express, { type ErrorRequestHandler } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -61,11 +62,15 @@ const sendEventError: ErrorRequestHandler = (
   response.status(500).json({ error: 'Event request failed' });
 };
 
-export function createEventsRouter(pool: Pool, jwtSecret: string) {
+export function createEventsRouter(
+  pool: Pool,
+  jwtSecret: string,
+  policy: BrowserPolicy,
+) {
   const router = express.Router();
   const admin = requireRole('admin');
   const readJson = readJsonBody('Invalid event input');
-  router.use(createAuthenticationMiddleware(jwtSecret));
+  router.use(createAuthenticationMiddleware(jwtSecret, policy));
 
   router.get('/', async (_request, response) => {
     response.json({ events: await findUpcomingEvents(pool) });

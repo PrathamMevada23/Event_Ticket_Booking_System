@@ -1,13 +1,22 @@
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { BoxOffice } from './features/admin/BoxOffice';
 import { Entrance } from './features/auth/Entrance';
 import { Programme } from './features/events/Programme';
-import type { Session } from './lib/api';
+import { useSession } from './features/auth/useSession';
 
 export function App() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [notice, setNotice] = useState('');
-  const [page, setPage] = useState(location.pathname);
+  const {
+    phase,
+    page,
+    session,
+    notice,
+    navigate,
+    endSession,
+    signOut,
+    signedIn,
+    switchPage,
+    retry,
+  } = useSession();
   const main = useRef<HTMLElement>(null);
   const previousPage = useRef(page);
   useEffect(() => {
@@ -16,34 +25,6 @@ export function App() {
       previousPage.current = page;
     }
   }, [page]);
-  const navigate = useCallback((path: string) => {
-    history.replaceState(
-      null,
-      '',
-      path +
-        (path === '/events' && location.pathname === '/events'
-          ? location.search
-          : ''),
-    );
-    setPage(path);
-  }, []);
-  const endSession = useCallback(
-    (expired: boolean) => {
-      setSession(null);
-      setNotice(expired ? 'Session expired. Please sign in again.' : '');
-      navigate('/login');
-    },
-    [navigate],
-  );
-  useEffect(() => {
-    if (!session) return;
-    const timer = setTimeout(
-      () => endSession(true),
-      session.expires - Date.now(),
-    );
-    return () => clearTimeout(timer);
-  }, [session, endSession]);
-
   const admin = session?.role === 'admin';
   const archive = page === '/bookings';
   function link(path: string, label: string) {
@@ -82,7 +63,7 @@ export function App() {
               {link('/bookings', 'My Bookings')}
               {admin && link('/admin', 'Box Office')}
             </nav>
-            <button className="text-action" onClick={() => endSession(false)}>
+            <button className="text-action" onClick={signOut}>
               Sign out <span aria-hidden="true">↗</span>
             </button>
           </>
@@ -92,9 +73,14 @@ export function App() {
       </header>
       <main ref={main}>
         {admin && page === '/admin' ? (
-          <BoxOffice token={session.token} endSession={endSession} />
+          <BoxOffice
+            userId={session.userId}
+            key={session.userId}
+            endSession={endSession}
+          />
         ) : session ? (
           <Programme
+            key={session.userId}
             archive={archive}
             openArchive={() => navigate('/bookings')}
             session={session}
@@ -103,28 +89,32 @@ export function App() {
         ) : (
           <>
             <h1 className="sr-only">Event Ticket Booking System</h1>
-            <Entrance
-              key={page}
-              register={page === '/register'}
-              notice={notice}
-              switchPage={() => {
-                setNotice('');
-                navigate(page === '/register' ? '/login' : '/register');
-              }}
-              onSuccess={(result) => {
-                setNotice(
-                  result ? '' : 'Account created. Sign in to continue.',
-                );
-                setSession(result);
-                navigate(
-                  result?.role === 'admin'
-                    ? '/admin'
-                    : result
-                      ? '/events'
-                      : '/login',
-                );
-              }}
-            />
+            {phase === 'checking' || phase === 'leaving' ? (
+              <p className="meta text-center" role="status">
+                {phase === 'checking'
+                  ? 'Checking your session…'
+                  : 'Signing out…'}
+              </p>
+            ) : phase !== 'ready' ? (
+              <div className="text-center">
+                <p role="alert">
+                  {phase === 'offline'
+                    ? 'Couldn’t check your session. Check your connection.'
+                    : 'Couldn’t confirm sign out. This browser may still be signed in.'}
+                </p>
+                <button className="primary" onClick={retry}>
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <Entrance
+                key={page}
+                register={page === '/register'}
+                notice={notice}
+                switchPage={switchPage}
+                onSuccess={signedIn}
+              />
+            )}
           </>
         )}
       </main>

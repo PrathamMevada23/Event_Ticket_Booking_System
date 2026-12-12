@@ -37,3 +37,32 @@ afterEach(() => {
   vi.unstubAllGlobals();
   history.replaceState(null, '', '/');
 });
+
+export function cookieClient(role: 'customer' | 'admin' = 'customer') {
+  const session = identity(role);
+  let active = false;
+  return {
+    auth(request: Request) {
+      const path = new URL(request.url).pathname;
+      if (path === sessionPath)
+        return active ? Response.json(session) : anonymous();
+      if (path !== login && path !== logout) return;
+      if (
+        request.method !== 'POST' ||
+        request.headers.get('X-Counterfoil') !== 'browser' ||
+        request.headers.has('Authorization')
+      )
+        return anonymous();
+      active = path === login;
+      return new Response(null, { status: 204 });
+    },
+    authorized(request: Request) {
+      return (
+        active &&
+        request.headers.get('X-Counterfoil') === session.user.id &&
+        !request.headers.has('Authorization') &&
+        request.credentials !== 'omit'
+      );
+    },
+  };
+}

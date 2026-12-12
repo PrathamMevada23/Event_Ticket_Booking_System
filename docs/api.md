@@ -1,11 +1,26 @@
 # Backend API contract
 
-Use relative `/api` URLs from the frontend. The Vite development proxy forwards them to the Express server. Send JSON bodies with `Content-Type: application/json`. Every event and booking route requires `Authorization: Bearer <token>`. Login returns a one-hour JWT. When the API returns `401` on a protected route, the frontend can clear the session and ask the user to sign in again.
+Use relative `/api` URLs from the frontend. The Vite development proxy forwards them to the Express server. Send JSON bodies with `Content-Type: application/json`. All event and booking routes require authentication. Responses containing private data use `Cache-Control: no-store`. The original 11 assessment endpoints support bearer clients. Browsers opt into cookie login and use two additional session endpoints.
 
-## Authentication
+## Browser sessions
 
-| Method and path           | Body                                                                      | Success                                              | Documented failures                                                                         |
-| ------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Request | Behavior |
+| --- | --- |
+| `POST /api/auth/register` | Same 201 identity as below. The UI then logs in once and confirms the new customer ID. If that fails, sign in with the existing account. |
+| `POST /api/auth/login` | With the browser marker, returns 204 with an HttpOnly cookie. No JWT in JSON. |
+| `GET /api/auth/session` | Cookie only. Returns 200 with `{ user: { id, role }, expiresAt }` (UTC ISO string). Missing, invalid, expired or duplicate cookies and explicit Authorization return 401. No renewal. |
+| `POST /api/auth/logout` | Empty body. Returns 204 and expires the cookie even if absent or invalid. A copied JWT remains valid until its original expiry. |
+
+Browser auth POSTs use `X-Counterfoil: browser`, the exact configured Origin and no Authorization header. Invalid origins or markers return 403. Unmarked login and registration remain available for API clients and never set cookies. Browser event and booking requests instead send `X-Counterfoil: <user UUID>` from the session. The server checks this against the signed subject to reject stale tabs (401). Writes also require the exact Origin and header (403 if missing). Keep CORS closed. Administrators can search, book and manage their own bookings as well as manage events.
+
+For protected resources an explicit Authorization header takes precedence. Invalid bearer credentials return 401 even with a valid cookie. Never combine credentials in the UI. See [session security and deployment](browser-auth-proposal.md).
+
+## Registration and bearer login
+
+Send `Authorization: Bearer <token>` on subsequent event and booking calls. Omit the browser marker.
+
+| Route | Body | Success | Errors |
+| --- | --- | --- | --- |
 | `POST /api/auth/register` | `{ "email": "customer@example.test", "password": "a sample passphrase" }` | `201` with `{ user: { id, email, role } }`           | `400` invalid input, including a client-supplied role. `409` email already registered.      |
 | `POST /api/auth/login`    | Same email and password fields                                            | `200` with `{ token }` and `Cache-Control: no-store` | `400` malformed JSON. `401` invalid credentials, including unknown email or wrong password. |
 

@@ -1,3 +1,4 @@
+import { cookieClient } from '../browser-session';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { App } from '../../src/App';
@@ -44,16 +45,7 @@ export function button(name: RegExp) {
 }
 
 export async function enterProgramme(routes: Scenario = {}) {
-  const now = Math.floor(Date.now() / 1000);
-  const claims = {
-    sub: crypto.randomUUID(),
-    role: 'customer',
-    iat: now,
-    exp: now + 3600,
-    iss: 'event-booking-api',
-    aud: 'event-booking-client',
-  };
-  const token = 'header.' + btoa(JSON.stringify(claims)) + '.test';
+  const client = cookieClient();
   vi.stubGlobal(
     'fetch',
     async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -64,8 +56,9 @@ export async function enterProgramme(routes: Scenario = {}) {
       const url = new URL(req.url);
       if (url.origin !== location.origin) throw new Error('Unexpected origin');
       const route = req.method + ' ' + url.pathname;
-      if (route === 'POST /api/auth/login') return Response.json({ token });
-      if (req.headers.get('Authorization') !== 'Bearer ' + token)
+      const auth = client.auth(req);
+      if (auth) return auth;
+      if (!client.authorized(req))
         return Response.json({ error: 'Unauthorized' }, { status: 401 });
       if (route === 'GET /api/events')
         return Response.json({ events: routes.events?.() ?? [concert] });
@@ -83,7 +76,7 @@ export async function enterProgramme(routes: Scenario = {}) {
     },
   );
   render(<App />);
-  fireEvent.change(screen.getByLabelText(/email/i), {
+  fireEvent.change(await screen.findByLabelText(/email/i), {
     target: { value: 'reader@example.test' },
   });
   fireEvent.change(screen.getByLabelText(/^password$/i), {
