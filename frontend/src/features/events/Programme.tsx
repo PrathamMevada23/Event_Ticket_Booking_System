@@ -79,13 +79,16 @@ export function Programme({
   const list = query ? matches : events;
   const data = archive ? bookings : list;
   const byId = new Map(events?.map((event) => [event.id, event]));
-  const categories = [
-    ...new Set(
-      [...(events ?? []).map((e) => e.category), values.category].filter(
-        Boolean,
-      ),
-    ),
-  ].sort();
+  // Keep the selected spelling stable when the programme refreshes.
+  const labels = new Map<string, string>();
+  for (const label of [
+    values.category,
+    ...(events ?? []).map((e) => e.category),
+  ]) {
+    const key = label.toLowerCase();
+    if (label && !labels.has(key)) labels.set(key, label);
+  }
+  const categories = [...labels.values()].sort();
   const failure = archive
     ? historyError
     : eventError || (searchError ? 'Couldn’t load search results.' : '');

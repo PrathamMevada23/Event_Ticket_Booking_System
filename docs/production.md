@@ -117,3 +117,22 @@ Three runs per page on loopback. Each cell gives **median / worst**. Higher scor
 | Events     | 100 / 100   | 100 / 100     | 100 / 100      | 1202.48 / 1203.10 | 0 / 0 |
 
 The anonymous session check returns an expected HTTP 401 which Lighthouse flags as a console error. A separate Chromium check delayed API requests by 350 ms on authenticated Events, My Bookings and Box Office reloads at 390 and 1440 px. The largest observed shift score fell from about 0.085 to zero.
+
+## Read-only smoke results · 13 December 2026
+
+Four ordinary HTTPS GETs succeeded with certificate verification enabled. No authenticated session, production mutation, load test or deployment was attempted.
+
+| Host | Path | Observed |
+| --- | --- | --- |
+| counterfoil-9cx.pages.dev | / | 200 |
+| counterfoil-9cx.pages.dev | /api/health | 200, status ok, no-store |
+| counterfoil-9cx.pages.dev | /api/auth/session | 401 anonymous, Unauthorized, no-store |
+| counterfoil-api-x4bs.onrender.com | /api/health | 200, status ok |
+
+All three API responses included nosniff, DENY framing and same-origin referrer policy. Public health bypasses database work. These results cannot identify the deployed commit or establish database readiness. Record deployed revisions and migration evidence separately. The authenticated and direct-origin checks above remain outstanding. Local [verification](test-report.md) includes a dropdown correction absent from this deployment activity.
+
+## Reviewer access
+
+Prefer the existing local development seed in an isolated database for administrator CRUD. Provide setup instructions privately and use synthetic future events with no bookings for update, reschedule and deletion. Use a separate booked event to demonstrate restrictions. For a hosted demonstration, the owner can drive a screen share without distributing an administrator password. A dedicated hosted reviewer account would require owner approval and a retirement plan. Removing a role does not revoke already issued JWTs immediately.
+
+The owner reported one external synthetic account with one cancelled booking. Leave both records intact. No hosted records were queried to confirm this observation. Keep the one-hour expiry and sign in again when needed.

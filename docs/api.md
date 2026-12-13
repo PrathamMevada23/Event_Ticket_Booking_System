@@ -77,3 +77,9 @@ My Bookings returns both statuses, sorted by `bookedAt` descending and `id` asce
 Matched routes return JSON with an `error` string for the failures above. Protected routes send `401` for missing or invalid tokens and `403` for an authenticated user who lacks an admin role. Unexpected handler failures return a generic `500`. Use the HTTP status to drive client behavior and the error text for display.
 
 `GET /api/health` is public and returns `200` with `{ "status": "ok" }` for process liveness.
+
+## Client behaviour verified on 13 December
+
+Login issues a one-hour token. Session inspection and background refresh do not extend it. On expiry, discard private state and sign in again. Logout clears the browser cookie. An independently retained bearer token expires on its original schedule.
+
+Category text keeps its stored spelling. The programme filter combines case variants such as Concert and concert, keeping the current selection or first displayed spelling. A price conflict requires another confirmation. If a write response is lost, refresh inventory and personal history before deciding whether to retry. A matching booking alone cannot identify which request succeeded.

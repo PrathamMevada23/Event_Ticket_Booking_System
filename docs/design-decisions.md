@@ -252,3 +252,7 @@ Cloudflare Pages
 ## Source basis
 
 Official Incubyte assessment (pages 1–4); initial engineering design; Claude and OpenCode design reviews; project brainstorming and PostgreSQL help conversations; recovered INT Prep development context; browser-auth proposal and subsequent implementation report; Stage 4 audit; Stage 5A hardening report; production deployment instructions and Render Blueprint; project owner's current status. These records are retrospective summaries, not original transcripts. The current repository and live service were not independently tested in this documentation pass.
+
+## Verification addendum · 13 December 2026
+
+The [current test report](test-report.md) supersedes earlier counts for this working tree. [Hosted evidence](production.md) covers public liveness and anonymous session handling. The [security review](security-report.md) records remaining checks. The category correction preserves free-text storage and the existing case-insensitive search contract. No deployment architecture or token lifetime changed.

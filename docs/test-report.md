@@ -1,5 +1,24 @@
 # Counterfoil test report
 
+## Final local verification · 13 December 2026
+
+**400 of 400 passed** on base `9bd9936` plus the working-tree category correction. This includes the supplied 399-case baseline and one new frontend regression. Node 22.23.2 and Vitest 4.1.12 used existing dependencies. Both packages passed `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build`. Both npm audits returned zero advisories. [GitHub Actions](https://github.com/PrathamMevada23/Event_Ticket_Booking_System/actions/runs/49104102106) succeeded on the base commit. Local changes have no CI result.
+
+| Scope | Tests | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Backend unit | 57 | 12.77% | 27.15% | 5.93% | 13.05% |
+| Backend HTTP | 36 | 16.78% | 8.30% | 11.01% | 16.97% |
+| Backend integration | 202 | 77.55% | 57.50% | 88.98% | 77.79% |
+| Backend union | 295 | 90.14% | 83.70% | 96.61% | 90.48% |
+| Frontend | 105 | 89.76% | 86.48% | 93.62% | 91.77% |
+| Combined | 400 | 89.91% | 85.78% | 94.72% | 91.24% |
+
+The four V8 JSON maps were merged with `istanbul-lib-coverage` by file and location using the procedure below. Totals across 32 backend and 23 frontend source files were 1,266/1,408 statements, 1,062/1,238 branches, 305/322 functions and 1,199/1,314 lines. The Pages Function ran in tests outside these src globs. An initial duplicate reportsDirectory argument stopped Vitest before execution. The successful backend runs used the package scripts' output directories. The frontend temporarily linked the matching backend coverage provider and the link was removed afterwards.
+
+See [security review and red/green evidence](security-report.md), [local workload](performance-report.md) and [hosted checks](production.md). Earlier browser and Lighthouse results below were not rerun.
+
+## Historical Stage 4 results
+
 See [Stage 5A](production.md) for the subsequent hardening checks. The figures below document Stage 4.
 
 On 13 December 2026, **361 of 361 tests passed** on a clean export of `3b3eb41`. This covers the application code at Stage 3B GREEN. The Stage 4 edits concern documentation and screenshots only.

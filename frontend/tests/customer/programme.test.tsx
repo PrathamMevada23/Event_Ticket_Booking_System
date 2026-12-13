@@ -76,3 +76,20 @@ test('a sold-out event remains visible with booking disabled', async () => {
   expect(button(/^book\b/i).disabled).toBe(true);
   expect(screen.getByText(/sold out/i)).toBeTruthy();
 });
+
+test('category choices combine case variants without changing the label', async () => {
+  await enterProgramme({
+    events: () => [
+      { ...concert, category: 'Concert' },
+      {
+        ...concert,
+        id: crypto.randomUUID(),
+        name: 'Second show',
+        category: 'concert',
+      },
+    ],
+  });
+  const choices = screen.getAllByRole('option', { name: /^concert$/i });
+  expect(choices).toHaveLength(1);
+  expect(choices[0].textContent).toBe('Concert');
+});

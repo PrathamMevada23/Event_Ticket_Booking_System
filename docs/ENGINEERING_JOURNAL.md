@@ -2,7 +2,7 @@
 
 **Assessment:** Incubyte Event Ticket Booking System  
 **Period:** 11–13 December 2026  
-**Status:** Production deployment reported complete; final verification and submission checks outstanding.
+**Status:** Local verification passed. Hosted smoke checks are partial and submission packaging remains open.
 
 Counterfoil is a full-stack event reservation application. This journal records the development process, including mistakes and changes in direction. It complements [design-decisions.md](design-decisions.md), the API documentation, test reports, production instructions and original AI conversation records. It is not a substitute for any of them.
 
@@ -169,11 +169,12 @@ The same audit found six local Codex sessions without matching native exports at
 | Stage 5A | 378 | No new coverage measurement reported |
 | Split deployment local verification | 390 | Latest recovered development checkpoint; coverage not refreshed |
 
-Pending at the time of writing:
+### Final local review · 13 December
 
-- Smart polling and clickable logo improvements, followed by regression tests.
-- Refresh coverage and record the exact final revision/test counts in the test report.
-- Final security review and hosted smoke evidence; do not publish a final security verdict yet.
+At `9bd9936` the polling and wordmark behaviours were already implemented. The category regression reproduced two options for one case-insensitive filter. The dropdown fix brought the 399-test baseline to [400 passing cases](test-report.md) with 91.24% combined line coverage. The [local workload](performance-report.md) reconciled 186 cancellations. The [security review](security-report.md) separates local tests from four hosted read-only checks. This working tree has not been deployed.
+
+Remaining work before sign-off
+
 - Verify deployment revisions, migrations, cookie attributes, origin rejection, rate limits and booking/cancellation through the public domain.
 - Reconcile native AI sessions, permitted redactions, attribution discrepancies and final submission packaging.
 - Confirm manual implementation versus AI-generated changes from the original Git history and transcripts.
