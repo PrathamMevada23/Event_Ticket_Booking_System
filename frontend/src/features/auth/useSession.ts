@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { ApiError, logout, restore, type Session } from '../../lib/api';
 
 type Phase = 'checking' | 'ready' | 'offline' | 'leaving' | 'logoutFailed';
@@ -70,7 +70,8 @@ export function useSession() {
     return () => controller.abort();
   }, [phase, navigate]);
 
-  useEffect(() => {
+  // Subscribe before private UI is painted. BroadcastChannel does not replay missed changes.
+  useLayoutEffect(() => {
     if (!session) return;
     const { userId, role, expires } = session;
     const timer = setTimeout(() => endSession(true), expires - Date.now());
