@@ -1,0 +1,201 @@
+# Counterfoil — Final Cybersecurity & Production Verification
+
+Act as an independent senior application security engineer, penetration tester, backend engineer and software quality auditor.
+
+Your objective is to independently identify, reproduce and help remediate genuine security vulnerabilities and reliability defects before I submit Counterfoil for my Incubyte assessment.
+
+Do not assume the application is secure because the existing tests pass.
+
+## Project context
+
+- Repository: https://github.com/PrathamMevada23/Event_Ticket_Booking_System
+- Production frontend: https://counterfoil-9cx.pages.dev
+- Production backend: https://counterfoil-api-x4bs.onrender.com
+- Architecture: Cloudflare Pages + API proxy → Render Express → Neon PostgreSQL.
+- Technology: React, TypeScript, Vite, Tailwind, Node.js, Express and PostgreSQL.
+- Latest verified baseline: 399 automated tests.
+- Daybreak security tooling is connected.
+
+I own this application. The authorized scope is my application source code, local test environment and low-impact verification of its deployed endpoints. Third-party infrastructure, other tenants and provider internals are out of scope.
+
+## Phase 1 — Understand the system
+
+Inspect the actual source code, database schema, API routes, authentication, authorization, reverse proxy, deployment configuration and existing tests.
+
+Create a concise threat model covering sensitive assets, attack surfaces, trust boundaries, entry points and realistic abuse scenarios.
+
+Use applicable Daybreak tools for static security analysis, dependency scanning and vulnerability investigation. Independently validate findings instead of blindly trusting scanner results.
+
+Map the application against relevant OWASP Top 10, OWASP API Security Top 10 and ASVS controls.
+
+## Phase 2 — Authentication and authorization
+
+Verify:
+
+- Registration cannot assign administrator roles.
+- Invalid, malformed, expired or tampered JWTs are rejected.
+- Unauthorized users cannot access protected endpoints.
+- Customers cannot create, edit or delete events or add seats.
+- Users cannot view or cancel another user's bookings.
+- Invalid bearer tokens cannot fall back to cookie authentication.
+- Authentication cookies use correct security attributes.
+- Logout and session expiration work correctly.
+- Account switching and background refresh cannot leak private information.
+- CSRF and Origin validation protect browser mutations.
+- Login and registration rate limits behave as documented.
+- Sensitive authentication responses are not cached.
+
+Use dedicated synthetic accounts and locally controlled requests. Do not attempt credential guessing against real accounts.
+
+## Phase 3 — API and input security
+
+Investigate:
+
+- SQL injection.
+- Stored, reflected and DOM-based XSS.
+- Mass assignment and unexpected fields.
+- Prototype pollution exposure.
+- Invalid JSON and content types.
+- Negative, fractional, oversized and overflowing numeric values.
+- Malformed UUIDs.
+- Search wildcard handling.
+- Unicode and whitespace edge cases.
+- Sensitive error information disclosure.
+- Open redirects and unintended caching.
+- Request body and parameter validation.
+
+Test potentially disruptive inputs locally against disposable PostgreSQL schemas.
+
+## Phase 4 — Proxy and infrastructure security
+
+Review:
+
+- Direct Render API access restrictions.
+- Cloudflare-to-Render shared-secret enforcement.
+- Spoofed client-IP and forwarding headers.
+- Fixed upstream origin and SSRF prevention.
+- Proxy forwarding of credentials and security headers.
+- HTTPS and TLS configuration.
+- Cookie domain and origin restrictions.
+- Cloudflare Functions route isolation.
+- API cache-control behaviour.
+- Production environment variable handling.
+- Public health endpoint information exposure.
+- Failed upstream requests and ambiguous mutation outcomes.
+
+Do not expose or print actual secrets in the report.
+
+## Phase 5 — Booking business logic
+
+Test the application's most important invariants:
+
+- Concurrent booking cannot oversell seats.
+- Inventory never becomes negative.
+- Booking records and inventory changes commit atomically.
+- A booking cannot be cancelled twice.
+- Cancellation restores seats exactly once.
+- Cancellation is restricted to the booking owner.
+- Bookings and cancellations are rejected after event start.
+- Historical prices remain unchanged.
+- Price changes require explicit reconfirmation when the client supplies the reviewed price.
+- Concurrent administrator seat additions preserve correct inventory.
+- Restricted event deletion and rescheduling are enforced.
+- Lost responses do not cause automatic duplicate mutations.
+- Automatic polling cannot overwrite newer state or leak cross-account data.
+
+Use disposable local database schemas for concurrency and failure-injection tests.
+
+## Phase 6 — Controlled performance and resilience testing
+
+Use an appropriate load-testing tool or a minimal test harness.
+
+Against an isolated local test environment, run progressive scenarios with 1, 10, 25, 50 and up to 100 concurrent simulated users.
+
+Exercise event discovery, filtering, authenticated requests, bookings, cancellations and automatic polling.
+
+Measure throughput, p50/p95/p99 latency, failure rate, PostgreSQL connection usage and resource utilization where available.
+
+Verify inventory and booking consistency after concurrent workloads.
+
+Test temporary failures, slow responses, Render-style cold starts and session expiration using controlled local simulations.
+
+For production, restrict testing to a small number of normal user requests and safe smoke checks. Do not conduct stress testing, destructive scanning, denial-of-service testing or high-concurrency experiments against Cloudflare, Render or Neon free-tier services.
+
+Stop immediately if live testing causes unexpected errors or degradation.
+
+## Phase 7 — External tester findings
+
+Investigate and address these actual observations:
+
+1. The category dropdown displayed both Concert and concert because of inconsistent production event category casing.
+2. Reviewers need a secure way to access and evaluate administrator CRUD features.
+3. A synthetic external tester account exists with one cancelled booking.
+4. Sessions intentionally expire after one hour.
+
+Propose the smallest safe corrections. Never expose administrator credentials publicly or delete production records without my approval.
+
+## Phase 8 — Findings and remediation
+
+For each verified finding, report:
+
+- Severity: Critical, High, Medium, Low or Informational.
+- Affected component and exact file references.
+- Relevant CWE or OWASP classification.
+- Reproduction steps and sanitized evidence.
+- Root cause and realistic impact.
+- Recommended fix.
+- Regression test and retest result.
+
+Prioritize Critical and High vulnerabilities.
+
+Use TDD for confirmed fixes. Preserve the 399-test baseline and existing functional requirements.
+
+Do not implement unnecessary infrastructure, rewrite the application or introduce optional features.
+
+## Phase 9 — Final verification
+
+Run all relevant backend and frontend tests, PostgreSQL integration tests, concurrency regressions, type checking, linting, formatting and production builds.
+
+Run dependency and secret scanning.
+
+Refresh combined application coverage using actual collected coverage maps, without averaging individual percentages.
+
+Verify GitHub Actions results where accessible.
+
+Clearly separate locally verified results from production verification and unexecuted checks.
+
+## Phase 10 — Documentation
+
+Create or update:
+
+- docs/security-report.md
+- docs/performance-report.md
+- docs/test-report.md
+- docs/api.md
+- docs/production.md
+
+Review the Engineering Journal and Architecture Decision Records for consistency with the final implementation.
+
+The security report must explain the scope, methodology, executed tools, threat model, findings, remediation, evidence, limitations and residual risks.
+
+Do not claim the application is vulnerability-free, unhackable, professionally certified or fully compliant with every OWASP control.
+
+## Execution rules
+
+Perform real verification rather than producing only a checklist.
+
+Keep all intrusive and high-concurrency testing inside disposable local environments.
+
+Protect production data, service availability and third-party privacy.
+
+Do not access unrelated systems, extract secrets or perform destructive operations.
+
+Request approval before deleting production data, modifying live infrastructure or making consequential architectural changes.
+
+Do not commit, push, deploy or rewrite Git history automatically.
+
+The submission deadline is December 13, 2026, at 10 PM IST.
+
+Prioritize completing meaningful verification and fixing confirmed serious defects over exhaustive low-value testing.
+
+Finish with an evidence-based report showing verified passes, confirmed vulnerabilities, blocked tests, remaining risks and whether the application is ready for submission.

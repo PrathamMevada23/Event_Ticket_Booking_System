@@ -1,0 +1,197 @@
+# Counterfoil — Final Security, Penetration and Performance Assessment
+
+Act as a senior cybersecurity engineer, penetration tester, backend engineer and performance specialist. Independently assess Counterfoil as though you are reviewing it before a production release.
+
+I own this application and authorize security testing within the defined scope.
+
+## Application context
+
+- Frontend: https://counterfoil-9cx.pages.dev
+- Backend: https://counterfoil-api-x4bs.onrender.com
+- Database: Neon PostgreSQL
+- Architecture: Cloudflare Pages, Pages Functions reverse proxy, Render Express and Neon.
+- Stack: React, TypeScript, Vite, Tailwind, Express, PostgreSQL.
+- Baseline: 399 passing tests.
+- Daybreak security tools are connected. Discover and actively use the relevant security scanning and vulnerability investigation capabilities.
+
+## 1. Independent security investigation
+
+Do not assume the application is secure because existing tests pass.
+
+Inspect the complete repository, deployment configuration, dependencies, database access, authentication implementation and trust boundaries.
+
+Use Daybreak to identify potential vulnerabilities. Independently validate findings before accepting or dismissing them.
+
+Investigate:
+
+- OWASP Top 10 and API Security Top 10.
+- Authentication and authorization bypass.
+- Privilege escalation.
+- JWT tampering, expiration and credential ambiguity.
+- IDOR, BOLA and cross-user data exposure.
+- SQL injection and XSS.
+- CSRF and session security.
+- Mass assignment and prototype pollution.
+- SSRF and open-proxy vulnerabilities.
+- Proxy authentication and direct Render access restrictions.
+- Spoofed client-IP headers.
+- Authentication rate-limit bypass.
+- Sensitive information leakage.
+- Private response caching.
+- Dependency and supply-chain vulnerabilities.
+- Input validation and oversized requests.
+- Production environment misconfiguration.
+- Security headers and TLS configuration.
+- Automatic polling and stale-session vulnerabilities.
+
+## 2. Adversarial application testing
+
+Treat the frontend as untrusted. Test whether backend protections remain effective when requests are submitted directly rather than through the interface.
+
+Use dedicated synthetic accounts representing anonymous users, customers and administrators.
+
+Investigate whether users can:
+
+- Obtain unauthorized administrator permissions.
+- Access another customer's private booking information.
+- Cancel bookings they do not own.
+- Manipulate ticket prices or quantities.
+- Alter event inventory without authorization.
+- Book sold-out or expired events.
+- Exploit concurrent reservations to oversell inventory.
+- Restore inventory multiple times through repeated cancellations.
+- Corrupt historical booking prices.
+- Abuse account switching or background revalidation.
+
+Perform intrusive scenarios against disposable local PostgreSQL data. Restrict production checks to controlled, low-volume, non-destructive requests.
+
+For every verified finding, retain sanitized reproduction evidence and verify the resulting database state.
+
+## 3. Load and concurrency testing
+
+Use k6, Artillery or another suitable performance-testing tool.
+
+Create realistic workloads representing:
+
+- Event browsing.
+- Search and filtering.
+- Automatic inventory polling.
+- Login and registration.
+- Ticket reservations.
+- Booking cancellations.
+- Administrator inventory operations.
+
+Run progressive workloads with 1, 10, 25, 50 and 100 concurrent virtual users against a disposable local or isolated staging deployment.
+
+Measure:
+
+- Requests per second.
+- Successful and failed requests.
+- p50, p95 and p99 response times.
+- Database connection usage.
+- CPU and memory consumption where measurable.
+- Transaction contention.
+- Inventory consistency.
+- Recovery after temporary failures.
+
+Run limited-inventory concurrency scenarios and verify that confirmed ticket quantities never exceed available capacity.
+
+Assess Render and Cloudflare production performance through bounded smoke checks only. Do not overwhelm shared free-tier infrastructure or perform denial-of-service testing. Stop if unexpected degradation occurs.
+
+Distinguish application bottlenecks from hosting limitations.
+
+## 4. Resilience and failure testing
+
+Investigate application behavior during:
+
+- Render cold starts.
+- Slow database responses.
+- Temporary database disconnection.
+- Network interruption.
+- Lost mutation responses.
+- Expired sessions during operations.
+- Concurrent price changes.
+- Failed background refreshes.
+- Transaction rollback.
+- Browser reconnection.
+
+Verify that failures do not cause duplicate bookings, incorrect inventory, unauthorized access or misleading success messages.
+
+## 5. Address independent tester feedback
+
+An external tester successfully verified registration, login, event discovery, booking three tickets, My Bookings and cancellation. Available seats returned from 167 to 170.
+
+They identified:
+
+1. Inconsistent category casing: Concert versus concert.
+2. No obvious method for evaluators to test administrator functionality.
+3. A test account with a cancelled booking.
+4. One-hour session expiration.
+
+Investigate category normalization and propose the smallest backward-compatible correction.
+
+Recommend a secure way to provide administrator access privately to Incubyte evaluators. Do not publish privileged production credentials.
+
+Do not delete production accounts or historical bookings without my explicit approval.
+
+## 6. Vulnerability remediation
+
+Prioritize confirmed Critical and High findings.
+
+For every finding, provide:
+
+- Severity and classification.
+- Affected files or endpoints.
+- Reproduction evidence.
+- Root cause.
+- Security impact.
+- Proposed remediation.
+- Regression test.
+- Retest result.
+
+Fix confirmed vulnerabilities using TDD.
+
+Do not weaken existing security controls, remove tests, introduce unnecessary infrastructure or perform unrelated refactoring.
+
+Preserve the 399 existing baseline tests.
+
+## 7. Final engineering verification
+
+Run the complete test suite, security regression tests, concurrency tests, type checking, lint, formatting, production builds and dependency audits.
+
+Refresh accurate combined frontend and backend coverage using raw coverage maps rather than averaging percentages.
+
+Verify production compatibility with Cloudflare, Render and Neon.
+
+## 8. Final documentation
+
+Generate or update:
+
+- docs/security-report.md
+- docs/performance-report.md
+- docs/test-report.md
+- docs/api.md
+- docs/production.md
+
+Review the existing Engineering Journal and Architecture Decision Records for factual consistency.
+
+Include actual measurements, findings, reproduction evidence, remediation, test results, limitations and residual risks.
+
+Separate verified results from assumptions, unavailable tools and unexecuted tests.
+
+Do not fabricate findings or claim the application is completely secure, unhackable or OWASP-certified.
+
+## Execution rules
+
+- Use Daybreak actively.
+- Prioritize investigation over theoretical explanations.
+- Perform meaningful tests, not just checklist reviews.
+- Keep production data protected.
+- Do not expose credentials or sensitive information.
+- Do not access systems outside the authorized scope.
+- Request approval for destructive operations or significant architecture changes.
+- Do not commit, push or deploy automatically.
+
+The submission deadline is 10 PM IST today. Prioritize actionable security findings and reliable verification over unnecessary report length.
+
+Begin the assessment now. Stop at final manual review with actual results.

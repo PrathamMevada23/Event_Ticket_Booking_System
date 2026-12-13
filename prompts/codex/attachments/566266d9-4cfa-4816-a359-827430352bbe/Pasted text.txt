@@ -1,0 +1,265 @@
+Act as a senior software engineer, technical writer and Incubyte assessment reviewer.
+
+Your task is to produce the final, professional, submission-ready `README.md` for Counterfoil — our Event Ticket Booking System.
+
+This README must demonstrate my engineering thinking, problem-solving approach, actual implementation, testing discipline and responsible AI usage. It must be understandable to a technical recruiter while also providing enough detail for an engineer to run and evaluate the application.
+
+## 1. Source of truth — mandatory
+
+Before editing anything, thoroughly inspect:
+
+- The original `Event Ticket Booking System Incubyte Assessment.pdf` and its exact requirements.
+- The complete repository: backend, frontend, SQL migrations, tests, configuration, deployment files and CI workflows.
+- Existing `README.md`.
+- `docs/ENGINEERING_JOURNAL.md`.
+- `docs/design-decisions.md`.
+- `docs/api.md`.
+- `docs/production.md`.
+- `docs/security-report.md`.
+- `docs/performance-report.md`.
+- `docs/test-report.md`.
+- `docs/ai-inventory.md`.
+- `docs/MY_AI_USAGE_DRAFT.md`, if available.
+- `prompts/README.md` and actual AI conversation records where necessary.
+- Actual screenshots under `docs/screenshots/`.
+- Git commit history and co-author trailers.
+
+Verify claims against actual code and evidence. Documents may contain outdated results or historical assumptions; resolve discrepancies against the final implementation and latest verified test results.
+
+**Never invent functionality, architectural decisions, contributions, metrics, tools, design motivations, commands, screenshots or achievements.**
+
+If something cannot be verified, omit it or explicitly label the limitation. Do not silently turn proposals into implemented features.
+
+## 2. Required README structure
+
+Build a polished, coherent README with these sections, in an appropriate reading order:
+
+### A. Project introduction
+
+- Project name: Counterfoil.
+- A short, meaningful tagline.
+- What the application does and whom it serves.
+- Working production link: https://counterfoil-9cx.pages.dev
+- Repository link.
+- A concise overview of actual implemented features.
+- An attractive, relevant screenshot from the real application.
+
+### B. Problem statement
+
+Explain the problem defined by Incubyte's assessment:
+
+- Event management.
+- Ticket availability and booking.
+- Customer booking history.
+- Cancellation.
+- Administrator operations.
+- Correctness under simultaneous requests.
+
+Distinguish explicitly required functionality from additional engineering challenges we identified.
+
+### C. Our solution and engineering approach
+
+Explain the actual thought process demonstrated by the development evidence:
+
+- How we analyzed the assessment and identified ambiguous requirements.
+- How we translated business rules into specifications and tests.
+- Why correctness and data integrity were prioritized.
+- How database transactions and locking protect booking inventory.
+- How authorization and validation were designed.
+- Why we chose our actual architecture and technologies.
+- How the solution evolved after debugging, testing and review.
+
+Use concrete examples from the engineering journal and ADRs. Focus on real engineering reasoning, not generic marketing language.
+
+### D. Key features
+
+Present customer and administrator functionality separately.
+
+Cover only verified features, such as authentication, events, searching/filtering, reservations, booking history, cancellation, event administration and seat management.
+
+Also describe verified improvements such as automatic revalidation, safe price confirmation and accessible navigation where appropriate.
+
+### E. Architecture — end to end
+
+Explain:
+
+- React frontend and client-side navigation.
+- Frontend API communication.
+- Cloudflare Pages Functions reverse proxy.
+- Render-hosted Express backend.
+- Backend modules and boundaries.
+- PostgreSQL persistence on Neon.
+- Authentication and authorization flow.
+- Booking transaction and inventory update flow.
+- Deployment and CI relationship.
+
+Include a clean Mermaid architecture diagram that accurately reflects the real deployed system.
+
+Add a separate concise booking sequence or data-flow diagram only if it materially improves understanding and is verified against implementation.
+
+Avoid unsupported infrastructure, Redis, queues, payment systems, WebSockets, Kubernetes or other technologies that are not actually used.
+
+### F. Technology stack
+
+Create an accurate and readable table grouped by frontend, backend, database, validation, authentication, testing, development tooling, hosting and CI/CD.
+
+Verify exact package names and versions where useful from actual package manifests.
+
+Do not list technologies merely because they appear in brainstorming documents.
+
+### G. Database and business rules
+
+Explain the actual database entities, relationships, constraints and migrations.
+
+Highlight:
+
+- Unique event codes.
+- Valid ticket quantities.
+- Seat availability and transaction safety.
+- No booking after an event starts.
+- Historical booking pricing.
+- Cancellation ownership, event-time restrictions and exactly-once inventory restoration.
+- Any real restrictions on changing or deleting events.
+
+Describe actual SQL and concurrency mechanisms without inventing guarantees.
+
+### H. Test-driven development and problem solving
+
+Demonstrate genuine Red–Green–Refactor using verifiable examples from commits, tests or documented development evidence.
+
+Describe meaningful debugging incidents and engineering corrections, including:
+
+- PostgreSQL schema or migration problems.
+- Booking consistency and concurrency.
+- Production deployment or proxy configuration.
+- Cross-tab authentication synchronization race discovered through CI.
+
+Only include incidents supported by actual evidence.
+
+Explain the root problem, chosen fix and verified outcome rather than creating a generic timeline.
+
+### I. Verification and quality
+
+Use the latest confirmed results:
+
+- 400 passing automated tests, unless newer verified results supersede this.
+- 91.24% combined line coverage, with correct measurement scope.
+- Actual frontend, backend and PostgreSQL test breakdown.
+- Latest passing GitHub Actions results.
+- Local workload measurements, correctly identified as local only.
+- Security testing conclusions with their scope and limitations.
+
+Do not claim professional security certification, complete penetration-test coverage, universal browser support or production 100-user capacity.
+
+Link to the detailed security, performance and test reports.
+
+### J. Getting started locally
+
+Provide complete, reproducible setup instructions for a new reviewer:
+
+- Prerequisites and supported runtime versions.
+- Clone and install.
+- PostgreSQL setup.
+- Required environment variables using safe placeholder values.
+- Database migration commands.
+- Optional local seed process.
+- Backend startup.
+- Frontend startup.
+- Relevant local URLs.
+- Test commands.
+- Any necessary browser or cookie configuration.
+
+**Every command must be checked against actual package scripts and repository paths.**
+
+Never expose real environment secrets, connection strings, signing keys or personal credentials.
+
+### K. Administrator access for reviewers
+
+Explain how an evaluator can safely examine the administrator workflows using the actual implemented admin seeding or promotion procedure.
+
+Do not invent an account, credentials, seed script or workflow.
+
+Never publish real production administrator credentials. If production administrator access is not public, explain the documented local evaluation method.
+
+### L. Screenshots and live demo
+
+Use genuine final application screenshots already in the repository.
+
+Cover representative customer and administrator screens, including key booking interactions where evidence is available.
+
+Verify that all image paths render from GitHub's README.
+
+Keep the gallery tasteful and avoid dumping every screenshot into the main README. Link to additional screenshots where appropriate.
+
+### M. My AI Usage — mandatory
+
+Include a detailed section with the exact heading:
+
+## My AI Usage
+
+Explain honestly:
+
+- Every AI tool actually used, including ChatGPT, Claude, OpenCode and Codex.
+- What each tool contributed to the assessment, architecture, implementation, testing, debugging, documentation or reviews.
+- My actual manual contributions and decisions, supported by evidence.
+- How I verified, challenged and corrected AI-generated output.
+- Specific examples where AI recommendations were rejected, adjusted or improved.
+- My genuine reflection on AI-assisted development, engineering accountability and learning.
+- How Git co-author attribution was handled, including known limitations where relevant.
+- The location of complete original AI conversation records and their index.
+- Any remaining archive completeness limitations truthfully, without hiding them.
+
+Do not falsely attribute AI-written code to me. Do not imply I manually wrote something unless the evidence establishes it.
+
+Write this section in natural, first-person language that sounds like a developer explaining their real working process, not a promotional AI-generated essay.
+
+Use `docs/MY_AI_USAGE_DRAFT.md` as reference material, but independently verify its claims.
+
+### N. Repository structure and further documentation
+
+Provide a concise, accurate directory tree.
+
+Link to the most useful technical documents, such as architecture decisions, engineering journal, API reference, test report, security report, performance report, production guide and AI conversation index.
+
+Avoid repeated information and broken links.
+
+### O. Known limitations and trade-offs
+
+Honestly document meaningful verified limitations, including eventual polling consistency, hosting constraints, session expiration and any unresolved testing or portability concerns.
+
+Do not undermine the project with speculative issues or assert unsupported guarantees.
+
+## 3. Writing and presentation requirements
+
+- Professional, clear and natural English.
+- Demonstrate thoughtful engineering without excessive self-praise.
+- Avoid generic AI-generated phrases, buzzwords, emojis everywhere or meaningless badges.
+- Use a strong information hierarchy, clean tables and concise paragraphs.
+- Keep the opening visually attractive and readable on GitHub desktop and mobile.
+- Prefer evidence-backed explanations to long technology lists.
+- Avoid unnecessarily repeating details already available in linked reports.
+- Keep it comprehensive but focused, with enough depth for an Incubyte evaluator.
+- Ensure all Markdown, Mermaid, relative links and image paths are valid.
+- Preserve correct technical terminology and actual implementation details.
+
+## 4. Final verification
+
+After creating the README:
+
+1. Audit it line by line against the original assessment.
+2. Verify every shell command against actual repository scripts.
+3. Verify every image and local documentation link.
+4. Verify Mermaid diagrams against actual code and deployment configuration.
+5. Verify test metrics against current reports and CI.
+6. Verify the My AI Usage disclosure against real conversations and Git history.
+7. Check for secrets, personal information and invented claims.
+8. Ensure the project can be understood by a reviewer unfamiliar with our development conversations.
+9. Confirm that all mandatory assessment README deliverables are included.
+
+Edit the actual repository-root `README.md`, not a separate proposed document.
+
+Do not modify source code, tests, Git history or AI transcripts. Do not commit, push or deploy automatically.
+
+Finish by reporting the final README structure, claims verified, issues corrected and any unresolved evidence gaps.
+
+**Primary goal: produce a submission-ready README that accurately demonstrates what we built, how we reasoned about the problems, how we tested it and what I genuinely learned and contributed.**
