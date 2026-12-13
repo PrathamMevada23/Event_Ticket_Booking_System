@@ -15,6 +15,7 @@ type BookingFailure =
   | 'bookingMissing'
   | 'eventStarted'
   | 'insufficientSeats'
+  | 'priceChanged'
   | 'alreadyCancelled';
 
 export class BookingError extends Error {
@@ -35,11 +36,14 @@ export function bookTickets(
   eventId: string,
   userId: string,
   tickets: number,
+  reviewedPrice?: number,
 ) {
   return withTransaction(pool, async (client) => {
     const event = await lockEvent(client, eventId);
     if (!event) throw new BookingError('eventMissing');
     await requireUpcomingEvent(client, eventId);
+    if (reviewedPrice !== undefined && event.ticketPriceMinor !== reviewedPrice)
+      throw new BookingError('priceChanged');
     if (tickets > event.availableSeats)
       throw new BookingError('insufficientSeats');
 

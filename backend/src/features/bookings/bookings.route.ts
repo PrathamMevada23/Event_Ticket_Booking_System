@@ -5,7 +5,11 @@ import { z } from 'zod';
 import { readJsonBody } from '../../http/json-body.js';
 import { createAuthenticationMiddleware } from '../auth/auth.middleware.js';
 import { findUserBookings } from './bookings.repository.js';
-import { bookingIdInput, bookTicketsInput } from './bookings.schema.js';
+import {
+  bookingIdInput,
+  bookTicketsInput,
+  reviewedPriceInput,
+} from './bookings.schema.js';
 import {
   BookingError,
   bookTickets,
@@ -17,6 +21,7 @@ const bookingErrors = {
   bookingMissing: { status: 404, message: 'Booking not found' },
   eventStarted: { status: 409, message: 'The event has already started' },
   insufficientSeats: { status: 409, message: 'Not enough seats are available' },
+  priceChanged: { status: 409, message: 'The ticket price changed' },
   alreadyCancelled: {
     status: 409,
     message: 'The booking has already been cancelled',
@@ -66,6 +71,7 @@ export function createBookingsRouter(
         eventId,
         request.auth!.userId,
         tickets,
+        reviewedPriceInput.parse(request.get('X-Counterfoil-Price')),
       );
       response.status(201).json({ booking });
     },

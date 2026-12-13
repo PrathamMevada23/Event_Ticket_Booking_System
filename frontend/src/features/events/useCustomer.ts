@@ -1,3 +1,4 @@
+import { useRevalidation } from '../../lib/useRevalidation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ApiError,
@@ -19,8 +20,6 @@ export function useCustomer(
   const [eventError, setEventError] = useState('');
   const [historyError, setHistoryError] = useState('');
   const lifetime = useRef(new AbortController());
-  const eventsVersion = useRef(0);
-  const historyVersion = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -30,8 +29,14 @@ export function useCustomer(
 
   // Old responses (including 401s) must never affect a subsequent session.
   const run = useCallback(
-    async <T>(task: (signal: AbortSignal) => Promise<T>) => {
-      const { signal } = lifetime.current;
+    async <T>(
+      task: (signal: AbortSignal) => Promise<T>,
+      abort?: AbortSignal,
+    ) => {
+      const lifetimeSignal = lifetime.current.signal;
+      const signal = abort
+        ? AbortSignal.any([lifetimeSignal, abort])
+        : lifetimeSignal;
       signal.throwIfAborted();
       try {
         const data = await task(signal);
@@ -50,50 +55,61 @@ export function useCustomer(
     [endSession],
   );
 
-  const loadEvents = useCallback(async () => {
-    const version = ++eventsVersion.current;
-    setEventError('');
-    try {
-      const fresh = await run((signal) => getEvents(userId, signal));
-      if (eventsVersion.current === version) setEvents(fresh);
-      return fresh;
-    } catch (error) {
-      if (eventsVersion.current === version)
-        setEventError(
-          error instanceof ApiError && error.status === 403
-            ? 'Access denied. Sign out to switch accounts.'
-            : 'Couldn’t load events. Check your connection.',
-        );
-      throw error;
-    }
-  }, [run, userId]);
+  const readEvents = useCallback(
+    async (abort: AbortSignal) => {
+      try {
+        const fresh = await run((signal) => getEvents(userId, signal), abort);
+        abort.throwIfAborted();
+        setEvents(fresh);
+        setEventError('');
+        return fresh;
+      } catch (error) {
+        if (!abort.aborted) {
+          const denied = error instanceof ApiError && error.status === 403;
+          if (denied) setEvents(undefined);
+          setEventError(
+            denied
+              ? 'Access denied. Sign out to switch accounts.'
+              : 'Couldn’t load events. Check your connection.',
+          );
+        }
+        throw error;
+      }
+    },
+    [run, userId],
+  );
 
-  const loadHistory = useCallback(async () => {
-    const version = ++historyVersion.current;
-    setHistoryError('');
-    try {
-      const fresh = await run((signal) => getBookings(userId, signal));
-      if (historyVersion.current === version) setBookings(fresh);
-    } catch {
-      if (historyVersion.current === version)
-        setHistoryError('Couldn’t refresh My Bookings. Check your connection.');
-    }
-  }, [run, userId]);
+  const readHistory = useCallback(
+    async (abort: AbortSignal) => {
+      try {
+        const fresh = await run((signal) => getBookings(userId, signal), abort);
+        abort.throwIfAborted();
+        setBookings(fresh);
+        setHistoryError('');
+      } catch (error) {
+        if (!abort.aborted) {
+          if (error instanceof ApiError && error.status === 403)
+            setBookings(undefined);
+          setHistoryError(
+            'Couldn’t refresh My Bookings. Check your connection.',
+          );
+        }
+        throw error;
+      }
+    },
+    [run, userId],
+  );
 
+  const loadEvents = useRevalidation(readEvents);
+  const loadHistory = useRevalidation(readHistory, { enabled: archive });
   function refresh() {
     void loadEvents().catch(() => {});
-    void loadHistory();
+    void loadHistory().catch(() => {});
   }
-  useEffect(() => {
-    void loadEvents().catch(() => {});
-    if (archive) void loadHistory();
-  }, [loadEvents, archive, loadHistory]);
 
   const search = useCallback(
     (query: string, abort: AbortSignal) =>
-      run((signal) =>
-        getEvents(userId, AbortSignal.any([signal, abort]), query),
-      ),
+      run((signal) => getEvents(userId, signal, query), abort),
     [run, userId],
   );
   function mutate(operation: Operation) {

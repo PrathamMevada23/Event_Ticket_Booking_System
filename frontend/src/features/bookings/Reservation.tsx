@@ -10,7 +10,7 @@ type Props = {
   close: () => void;
   archive: () => void;
   latest: () => Promise<ProgrammeEvent | undefined>;
-  book: (tickets: number) => Promise<Booking>;
+  book: (tickets: number, reviewedPrice: number) => Promise<Booking>;
   refresh: () => void;
 };
 
@@ -94,7 +94,7 @@ export function Reservation({
       // A preflight catches visible changes. Only the POST decides the final outcome.
       if (!review(await latest())) return;
       submitted = true;
-      const result = await book(quantity);
+      const result = await book(quantity, event.ticketPriceMinor);
       setIssued(result);
       refresh();
     } catch (error) {
@@ -108,7 +108,9 @@ export function Reservation({
       if (
         status === 409 &&
         error instanceof ApiError &&
-        error.reason === 'Not enough seats are available'
+        ['Not enough seats are available', 'The ticket price changed'].includes(
+          error.reason ?? '',
+        )
       ) {
         try {
           review(await latest(), true);

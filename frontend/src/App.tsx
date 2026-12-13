@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { BoxOffice } from './features/admin/BoxOffice';
 import { Entrance } from './features/auth/Entrance';
 import { Programme } from './features/events/Programme';
@@ -29,15 +29,19 @@ export function App() {
     phase === 'checking' && ['/admin', '/events', '/bookings'].includes(page);
   const admin = session?.role === 'admin';
   const archive = page === '/bookings';
+  const brandPath = session ? '/events' : '/login';
+  function follow(e: MouseEvent<HTMLAnchorElement>, path: string) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
+    e.preventDefault();
+    navigate(path);
+  }
   function link(path: string, label: string) {
     return (
       <a
         href={path}
         aria-current={page === path ? 'page' : undefined}
-        onClick={(e) => {
-          e.preventDefault();
-          navigate(path);
-        }}
+        onClick={(e) => follow(e, path)}
       >
         {label}
       </a>
@@ -46,7 +50,11 @@ export function App() {
   return (
     <div className="frame">
       <header className="mast flex items-center justify-between">
-        <div className="brand flex items-center">
+        <a
+          className="brand flex items-center"
+          href={brandPath}
+          onClick={(e) => follow(e, brandPath)}
+        >
           <svg
             aria-hidden="true"
             width="38"
@@ -57,7 +65,7 @@ export function App() {
             <path d="M0 1h24v28H0v-9a5 5 0 0 0 0-10zm27 0h11v9a5 5 0 0 0 0 10v9H27z" />
           </svg>
           COUNTERFOIL
-        </div>
+        </a>
         {session ? (
           <>
             <nav aria-label={admin ? 'Administrator' : 'Customer'}>

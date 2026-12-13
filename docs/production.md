@@ -70,6 +70,18 @@ The Function lives under the Pages project root at `frontend/functions/api/[[pat
 
 The Function sends one upstream request and blocks upstream redirects. A transport failure does not establish whether a write was applied. Reconcile bookings or inventory before retrying. Render Free can sleep after inactivity, and its restarts reset in-process throttling counters. [Render Free limits](https://render.com/docs/free).
 
+## Revalidation and booking price checks
+
+Release the compatible Express backend on Render before publishing the Pages frontend and its Function together. The browser sends the reviewed unit price with each booking. Pages must forward `X-Counterfoil-Price` and Express must enforce it before the new browser flow is live. This release has no schema migration or new environment variables. For rollback, roll back the Pages build and Function before rolling back Express.
+
+A visible signed-in tab makes about six steady-state GETs per minute for each active resource. Filtered Events and My Bookings each use two resources. Focus, reconnection and mutations can trigger extra reads. Hidden and offline tabs pause automatic reads. Failures back off up to one minute and respect a longer server retry delay. Render and Neon may see more activity during use, including fewer idle periods. Check traffic and quota usage after release.
+
+The opt-in [two-session Chromium regression](../backend/tests/browser/revalidation.mjs) runs against the compiled application and disposable PostgreSQL. Build both packages first, then run from `backend` with `.env.test` pointing at the dedicated test database. Set `PLAYWRIGHT_MODULE` to the absolute path of an installed Playwright module. Optionally set `PLAYWRIGHT_EXECUTABLE` to an installed Chromium binary.
+
+```sh
+node --env-file=.env.test tests/browser/revalidation.mjs
+```
+
 ## Rollback and secret rotation
 
 Record the known-good Pages production deployment, Render deployment and schema compatibility before releasing. If the problem is frontend-only, select the prior successful production deployment in Pages and choose **Rollback to this deployment**. If the backend must also roll back, verify schema compatibility, then use Render **Deploys → Rollback** for the matching known-good build. Free Render retains a limited rollback window. Recheck both services' environment values and repeat the deployed smoke checks. [Pages rollback](https://developers.cloudflare.com/pages/configuration/rollbacks/) · [Render rollback](https://render.com/docs/rollbacks).

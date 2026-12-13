@@ -22,6 +22,7 @@ test('forwards API requests once and preserves credentials, CSRF and throttling 
       origin: 'https://counterfoil.pages.dev',
       'content-type': 'application/json',
       'x-counterfoil': 'browser',
+      'x-counterfoil-price': '1500',
       'x-counterfoil-proxy-secret': env.COUNTERFOIL_PROXY_SECRET,
       'x-counterfoil-client-ip': '192.0.2.10',
     }))
@@ -51,6 +52,7 @@ test('forwards API requests once and preserves credentials, CSRF and throttling 
           Authorization: 'Bearer example',
           Origin: 'https://counterfoil.pages.dev',
           'X-Counterfoil': 'browser',
+          'X-Counterfoil-Price': '1500',
           'Content-Type': 'application/json',
           'CF-Connecting-IP': '192.0.2.10',
           Forwarded: 'for=203.0.113.1',

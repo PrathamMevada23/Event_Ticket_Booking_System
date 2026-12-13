@@ -68,6 +68,8 @@ The booking object includes `id` and `eventId` (UUIDs), `tickets` (positive inte
 | `GET /api/bookings/me`          | None               | `200` with `{ bookings: Booking[] }` | `401`.                                                                                                                     |
 | `POST /api/bookings/:id/cancel` | None               | `200` with `{ booking: Booking }`    | `400` invalid ID. `401`. `404` booking missing or owned by another user. `409` event started or booking already cancelled. |
 
+Booking clients can send `X-Counterfoil-Price` with the reviewed unit price as an integer in paise. Express checks it under the event lock before writing. A malformed header returns `400`. A changed price returns `409` without reserving seats. Clients that omit the optional header retain the existing booking behavior. The Pages Function forwards the header for the browser.
+
 My Bookings returns both statuses, sorted by `bookedAt` descending and `id` ascending for ties. It returns only the caller's records. Use `eventId` to match upcoming events in the event list. Booking responses carry the event ID, and started events no longer appear in the event list. On cancellation, refresh inventory as well as the caller's booking record. For an uncertain mutation outcome, treat the booking history and event inventory from the API as authoritative.
 
 ## Errors and health

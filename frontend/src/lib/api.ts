@@ -235,7 +235,8 @@ export async function getBookings(
 }
 
 export type Operation =
-  { eventId: string; tickets: number } | { bookingId: string };
+  | { eventId: string; tickets: number; reviewedPrice: number }
+  | { bookingId: string };
 export async function changeBooking(
   userId: string,
   signal: AbortSignal,
@@ -251,7 +252,12 @@ export async function changeBooking(
       method: 'POST',
       headers: {
         'X-Counterfoil': userId,
-        ...(book ? { 'Content-Type': 'application/json' } : {}),
+        ...(book
+          ? {
+              'Content-Type': 'application/json',
+              'X-Counterfoil-Price': String(operation.reviewedPrice),
+            }
+          : {}),
       },
       body: book ? JSON.stringify({ tickets: operation.tickets }) : undefined,
     },

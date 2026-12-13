@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useRevalidation } from '../../lib/useRevalidation';
+import { useState, useCallback } from 'react';
 import {
   maximum,
   getEvents,
@@ -15,36 +16,38 @@ type Props = { userId: string; endSession: (expired: boolean) => void };
 export function BoxOffice({ userId, endSession }: Props) {
   const [events, setEvents] = useState<ProgrammeEvent[]>();
   const [error, setError] = useState('');
-  const [revision, setRevision] = useState(0);
   const [action, setAction] = useState<Action>();
   const [feedback, setFeedback] = useState('');
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    getEvents(userId, signal)
-      .then((items) => {
-        if (!signal.aborted) setEvents(items);
-      })
-      .catch((reason) => {
-        if (signal.aborted) return;
-        const status = reason instanceof ApiError ? reason.status : 0;
-        if (status === 401) endSession(true);
-        else
-          setError(
-            status === 403
-              ? 'Access denied. Sign out and use an administrator account.'
-              : 'Couldn’t load inventory. Check your connection and try again.',
-          );
-      });
-    return () => controller.abort();
-  }, [userId, endSession, revision]);
-
+  const read = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        const items = await getEvents(userId, signal);
+        signal.throwIfAborted();
+        setEvents(items);
+        setError('');
+      } catch (reason) {
+        if (!signal.aborted) {
+          const status = reason instanceof ApiError ? reason.status : 0;
+          if (status === 401) endSession(true);
+          else {
+            if (status === 403) setEvents(undefined);
+            setError(
+              status === 403
+                ? 'Access denied. Sign out and use an administrator account.'
+                : 'Couldn’t load inventory. Check your connection and try again.',
+            );
+          }
+        }
+        throw reason;
+      }
+    },
+    [userId, endSession],
+  );
+  const revalidate = useRevalidation(read);
   function refresh() {
     setAction(undefined);
     setFeedback('');
-    setError('');
-    setEvents(undefined);
-    setRevision((value) => value + 1);
+    void revalidate().catch(() => {});
   }
   function finish(id: string, result: ProgrammeEvent | null, message: string) {
     setEvents((current) => {
@@ -54,6 +57,7 @@ export function BoxOffice({ userId, endSession }: Props) {
         (a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt),
       );
     });
+    void revalidate().catch(() => {});
     setFeedback(message);
     setAction(undefined);
   }
@@ -73,14 +77,18 @@ export function BoxOffice({ userId, endSession }: Props) {
           </button>
         )}
       </div>
-      {error ? (
+      {error && (
         <div role="alert">
           {error}{' '}
-          <button className="text-action" onClick={refresh}>
+          <button
+            className="text-action"
+            onClick={() => void revalidate().catch(() => {})}
+          >
             Try again
           </button>
         </div>
-      ) : !events ? (
+      )}
+      {error && !events ? null : !events ? (
         <div role="status" className="ledger-wait">
           <span className="meta">Loading inventory…</span>
           <div className="skeleton" aria-hidden="true" />

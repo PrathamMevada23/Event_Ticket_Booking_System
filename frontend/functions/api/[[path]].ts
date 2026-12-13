@@ -13,6 +13,7 @@ const requestHeaders = [
   'Cookie',
   'Origin',
   'X-Counterfoil',
+  'X-Counterfoil-Price',
 ];
 const responseHeaders = new Set([
   'allow',

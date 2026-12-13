@@ -679,3 +679,13 @@ describe('event-first concurrency', () => {
     await expectInventory(eventId, 10, 8);
   });
 });
+
+test('a stale reviewed price rejects the booking before inventory or history changes', async () => {
+  const eventId = await seedEvent({ price: 2500, capacity: 10 });
+  await book(eventId, 2).set('X-Counterfoil-Price', '1.5').expect(400);
+  await book(eventId, 2).set('X-Counterfoil-Price', '1500').expect(409);
+  expect(await eventBookings(eventId)).toHaveLength(0);
+  await expectInventory(eventId, 10, 10);
+  await book(eventId, 2).set('X-Counterfoil-Price', '2500').expect(201);
+  expect(await eventBookings(eventId)).toHaveLength(1);
+});

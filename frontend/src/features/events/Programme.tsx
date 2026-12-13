@@ -1,9 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useRevalidation } from '../../lib/useRevalidation';
+import { useState, useEffect, useCallback } from 'react';
 import { EventTicket } from '../../components/EventTicket';
 import { Archive } from '../bookings/Archive';
 import { Reservation } from '../bookings/Reservation';
 import { Cancellation } from '../bookings/Cancellation';
-import type { Booking, ProgrammeEvent, Session } from '../../lib/api';
+import {
+  ApiError,
+  type Booking,
+  type ProgrammeEvent,
+  type Session,
+} from '../../lib/api';
 import { Filters, initialFilters, searchParams } from './Filters';
 import { useCustomer } from './useCustomer';
 
@@ -21,47 +27,54 @@ export function Programme({
   openArchive,
 }: Props) {
   const customer = useCustomer(session.userId, endSession, archive);
-  const { events, bookings, search, eventError, historyError, refresh } =
-    customer;
+  const { events, bookings, search, eventError, historyError } = customer;
   const [values, setValues] = useState(initialFilters);
   const { query, url, error } = searchParams(values);
-  const [matches, setMatches] = useState<ProgrammeEvent[]>();
-  const [searchError, setSearchError] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState<{
+    query: string;
+    items: ProgrammeEvent[];
+  }>();
+  const [failedQuery, setFailedQuery] = useState('');
   const [selected, setSelected] = useState<ProgrammeEvent>();
   const [cancel, setCancel] = useState<Booking>();
   const [, tick] = useState(0);
+  const searching = !archive && !error && Boolean(query);
+  const searchError = searching && failedQuery === query;
+  const pending = searching && result?.query !== query && !searchError;
+  const matches = result && result.query === query ? result.items : undefined;
 
   useEffect(() => {
-    if (archive || error) {
-      setPending(false);
-      setSearchError(false);
-      return;
-    }
-    history.replaceState(null, '', '/events' + (url ? '?' + url : ''));
-    setSearchError(false);
-    if (!query) {
-      setMatches(undefined);
-      setPending(false);
-      return;
-    }
-    const controller = new AbortController();
-    setPending(true);
-    const timer = setTimeout(async () => {
+    if (!archive && !error)
+      history.replaceState(null, '', '/events' + (url ? '?' + url : ''));
+  }, [archive, error, url]);
+
+  const readSearch = useCallback(
+    async (signal: AbortSignal) => {
+      if (!query) return;
       try {
-        const items = await search(query, controller.signal);
-        if (!controller.signal.aborted) setMatches(items);
-      } catch {
-        if (!controller.signal.aborted) setSearchError(true);
-      } finally {
-        if (!controller.signal.aborted) setPending(false);
+        const items = await search(query, signal);
+        signal.throwIfAborted();
+        setResult({ query, items });
+        setFailedQuery('');
+      } catch (reason) {
+        if (!signal.aborted) {
+          if (reason instanceof ApiError && reason.status === 403)
+            setResult(undefined);
+          setFailedQuery(query);
+        }
+        throw reason;
       }
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [archive, query, url, error, events, search]);
+    },
+    [query, search],
+  );
+  const refreshSearch = useRevalidation(readSearch, {
+    enabled: searching,
+    initialDelay: 250,
+  });
+  function refresh() {
+    customer.refresh();
+    if (searching) void refreshSearch().catch(() => {});
+  }
 
   const list = query ? matches : events;
   const data = archive ? bookings : list;
@@ -126,14 +139,15 @@ export function Programme({
           </button>
         </p>
       )}
-      {failure ? (
+      {failure && (
         <div role="alert">
           {failure}
           <button className="primary" onClick={refresh}>
             Try again
           </button>
         </div>
-      ) : !archive && error ? null : !data ? (
+      )}
+      {failure && !data ? null : !archive && error ? null : !data ? (
         <div role="status">
           <span className="sr-only">
             {archive ? 'Loading bookings…' : 'Loading events…'}
@@ -153,7 +167,7 @@ export function Programme({
         <Archive
           bookings={bookings ?? []}
           events={byId}
-          cancel={eventError ? undefined : setCancel}
+          cancel={!events && eventError ? undefined : setCancel}
         />
       ) : (
         list?.map((event) => (
@@ -176,7 +190,9 @@ export function Programme({
           latest={async () =>
             (await customer.loadEvents()).find((e) => e.id === selected.id)
           }
-          book={(tickets) => customer.mutate({ eventId: selected.id, tickets })}
+          book={(tickets, reviewedPrice) =>
+            customer.mutate({ eventId: selected.id, tickets, reviewedPrice })
+          }
           refresh={refresh}
         />
       )}

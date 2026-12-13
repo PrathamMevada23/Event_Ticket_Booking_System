@@ -7,7 +7,7 @@ import {
   login,
   sessionPath,
 } from './browser-session';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from '../src/App';
 
@@ -123,6 +123,7 @@ test('shows loading, then a sold-out ticket on the next IST day and removes it o
       }),
   );
   expect(await screen.findByText(/loading events/i)).toBeTruthy();
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
   finish(
     Response.json({
       events: [
