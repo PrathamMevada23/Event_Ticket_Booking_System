@@ -94,9 +94,9 @@ Open [the development frontend](http://127.0.0.1:5173). The dev server forwards 
 
 ## Browser deployment
 
-In production Express serves the built React app and API on one origin. Build both packages from their lockfiles. Set `NODE_ENV=production`, an exact HTTPS `APP_ORIGIN`, a stable `JWT_SECRET` and a verified TLS `DATABASE_URL`. From `backend`, start with `node dist/server.js`. Local development still uses Vite and loopback.
+The production target uses Cloudflare Pages for the React build, a Pages Function for same-origin `/api` requests, Render Free for Express, and Neon Free for PostgreSQL. Express can also serve both the app and API as a fallback. Local development uses Vite and loopback.
 
-See [Render and Neon setup, proxy trust and Stage 5A results](docs/production.md), [browser authentication](docs/browser-auth-proposal.md) and [API limits](docs/api.md). GitHub Actions checks both packages on push and pull request, including builds and backend PostgreSQL integration tests.
+See the [production setup and rollback instructions](docs/production.md), [browser authentication](docs/browser-auth-proposal.md) and [API limits](docs/api.md). GitHub Actions checks both packages, including builds and backend PostgreSQL integration tests.
 
 ## Environment
 

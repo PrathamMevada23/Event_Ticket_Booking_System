@@ -64,3 +64,27 @@ test.each([
     await api.get('/api/auth/session').expect(401);
   },
 );
+
+test('authenticates the Pages boundary and rate-limits by the attested IP only', async () => {
+  const edgeProxySecret = 'a'.repeat(64);
+  const api = request(
+    createApp({ pool, jwtSecret: randomUUID(), edgeProxySecret }),
+  );
+  const send = (secret: string, ip: string, number: number) =>
+    api
+      .post(login)
+      .set('X-Counterfoil-Proxy-Secret', secret)
+      .set('X-Counterfoil-Client-IP', ip)
+      .set('X-Forwarded-For', '203.0.113.' + number)
+      .send({});
+  await api.get('/api/health').expect(200);
+  await api.get('/api/events').expect(403);
+  await send('forged', '192.0.2.1', 1).expect(403);
+  await send(edgeProxySecret, '192.0.2.1, 192.0.2.2', 1).expect(403);
+  for (let i = 0; i < 60; i++)
+    await send(edgeProxySecret, '192.0.2.1', i).expect(401);
+  await send(edgeProxySecret, '192.0.2.1', 61)
+    .expect(429)
+    .expect('Retry-After', /^\d+$/);
+  await send(edgeProxySecret, '192.0.2.2', 61).expect(401);
+});

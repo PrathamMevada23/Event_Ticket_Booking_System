@@ -1,6 +1,6 @@
 # Backend API contract
 
-Use relative `/api` URLs from the frontend. The Vite development proxy forwards them to the Express server. Send JSON bodies with `Content-Type: application/json`. All event and booking routes require authentication. Responses containing private data use `Cache-Control: no-store`. The original 11 assessment endpoints support bearer clients. Browsers opt into cookie login and use two additional session endpoints.
+Use relative `/api` URLs from the frontend. Vite forwards them to Express in development. In the split production deployment, use the Cloudflare Pages origin for bearer clients as well as browser requests. Send JSON bodies with `Content-Type: application/json`. All event and booking routes require authentication. Responses containing private data use `Cache-Control: no-store`. The original 11 assessment endpoints support bearer clients. Browsers opt into cookie login and use two additional session endpoints.
 
 ## Authentication request limits
 

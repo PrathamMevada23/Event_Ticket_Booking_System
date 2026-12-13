@@ -33,7 +33,7 @@ Use `Cache-Control: no-store` for authentication responses and private data. Unm
 
 During development use `http://127.0.0.1:5173` as the default APP_ORIGIN. Vite proxies relative /api calls to the API on port 3000. Keep the hostname consistent. Cookies are not port-isolated. Use a dedicated trusted host.
 
-Express serves the compiled app on the same origin in production. Preserve Origin, Cookie, Set-Cookie and X-Counterfoil through TLS termination. See [production configuration](production.md) for the required environment and trusted proxy settings.
+Cloudflare Pages serves the app and proxies relative API requests to Render while preserving Origin, Cookie, Set-Cookie and X-Counterfoil. Express also supports serving the compiled app directly as a fallback. See [production configuration](production.md) for the required environment and trusted proxy settings.
 
 ## Test migration
 

@@ -10,5 +10,5 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"]
+  "include": ["functions", "src", "tests", "vite.config.ts", "vitest.config.ts"]
 }

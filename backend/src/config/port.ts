@@ -21,12 +21,22 @@ export function getServerConfig(env: NodeJS.ProcessEnv) {
   const hops = env.TRUST_PROXY_HOPS ?? '0';
   if (!/^[0-3]$/.test(hops))
     throw new Error('TRUST_PROXY_HOPS must be 0 through 3');
+  const edgeProxySecret = env.COUNTERFOIL_PROXY_SECRET;
+  if (
+    edgeProxySecret !== undefined &&
+    (!/^[a-f0-9]{64}$/.test(edgeProxySecret) || hops !== '0')
+  )
+    throw new Error(
+      'COUNTERFOIL_PROXY_SECRET requires 64 lowercase hex characters and TRUST_PROXY_HOPS=0',
+    );
   return {
+    edgeProxySecret,
     host,
     port: resolvePort(env.PORT),
     proxyHops: Number(hops),
-    frontendDir: production
-      ? fileURLToPath(new URL('../../../frontend/dist', import.meta.url))
-      : undefined,
+    frontendDir:
+      production && !edgeProxySecret
+        ? fileURLToPath(new URL('../../../frontend/dist', import.meta.url))
+        : undefined,
   };
 }

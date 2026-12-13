@@ -1,3 +1,4 @@
+import { requireEdgeProxy } from './http/edge-proxy.js';
 import { localOrigin } from './config/auth.js';
 import { browserGuard, browserPolicy } from './features/auth/browser.js';
 import express, { type ErrorRequestHandler } from 'express';
@@ -13,12 +14,14 @@ export function createApp({
   appOrigin = localOrigin,
   frontendDir,
   proxyHops = 0,
+  edgeProxySecret,
 }: {
   pool?: Pool;
   jwtSecret?: string;
   appOrigin?: string;
   frontendDir?: string;
   proxyHops?: number;
+  edgeProxySecret?: string;
 } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -35,12 +38,14 @@ export function createApp({
     response.json({ status: 'ok' });
   });
 
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  if (edgeProxySecret) app.use('/api', requireEdgeProxy(edgeProxySecret));
+
   if (pool) {
     const policy = browserPolicy(appOrigin);
-    app.use('/api', (_req, res, next) => {
-      res.set('Cache-Control', 'no-store');
-      next();
-    });
     app.use('/api/auth', browserGuard(policy));
     app.use('/api/auth', createRegistrationRouter(pool));
     if (jwtSecret) {
