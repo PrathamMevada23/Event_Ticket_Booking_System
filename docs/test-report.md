@@ -1,5 +1,7 @@
 # Counterfoil test report
 
+See [Stage 5A](production.md) for the subsequent hardening checks. The figures below document Stage 4.
+
 On 13 December 2026, **361 of 361 tests passed** on a clean export of `3b3eb41`. This covers the application code at Stage 3B GREEN. The Stage 4 edits concern documentation and screenshots only.
 
 ## Verification

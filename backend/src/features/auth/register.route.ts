@@ -1,3 +1,4 @@
+import { networkLimit } from './limits.js';
 import express from 'express';
 import type { Pool } from 'pg';
 import { readJsonBody } from '../../http/json-body.js';
@@ -13,6 +14,7 @@ export function createRegistrationRouter(pool: Pool) {
 
   router.post(
     '/register',
+    networkLimit(30),
     readJsonBody(invalidRegistration.error),
     async (request, response) => {
       const input = credentialsInput.safeParse(request.body);

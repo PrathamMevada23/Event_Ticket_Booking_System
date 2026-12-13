@@ -35,9 +35,12 @@ try {
   await migrate(process.argv.slice(2));
 } catch (error) {
   console.error(
-    error instanceof Error ? error.message : 'Database migration failed',
+    process.env.NODE_ENV !== 'production' && error instanceof Error
+      ? error.message
+      : 'Database migration failed',
   );
   if (
+    process.env.NODE_ENV !== 'production' &&
     error instanceof Error &&
     error.cause instanceof Error &&
     'code' in error.cause

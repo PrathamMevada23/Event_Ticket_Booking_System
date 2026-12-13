@@ -1,3 +1,6 @@
+import { isIP } from 'node:net';
+import { fileURLToPath } from 'node:url';
+
 const DEFAULT_PORT = 3000;
 const MAX_TCP_PORT = 65_535;
 
@@ -8,4 +11,22 @@ export function resolvePort(value = String(DEFAULT_PORT)): number {
   }
 
   return port;
+}
+
+export function getServerConfig(env: NodeJS.ProcessEnv) {
+  const production = env.NODE_ENV === 'production';
+  const host = env.HOST ?? (production ? '0.0.0.0' : '127.0.0.1');
+  if (!isIP(host) && host !== 'localhost')
+    throw new Error('HOST must be an IP address or localhost');
+  const hops = env.TRUST_PROXY_HOPS ?? '0';
+  if (!/^[0-3]$/.test(hops))
+    throw new Error('TRUST_PROXY_HOPS must be 0 through 3');
+  return {
+    host,
+    port: resolvePort(env.PORT),
+    proxyHops: Number(hops),
+    frontendDir: production
+      ? fileURLToPath(new URL('../../../frontend/dist', import.meta.url))
+      : undefined,
+  };
 }

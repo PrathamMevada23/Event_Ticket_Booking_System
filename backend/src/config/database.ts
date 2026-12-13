@@ -71,6 +71,14 @@ export function getDevelopmentDatabaseConfig(
     throw new Error(invalidUrl);
   }
 
+  if (
+    env.NODE_ENV === 'production' &&
+    (url.searchParams.getAll('sslmode').length !== 1 ||
+      url.searchParams.get('sslmode') !== 'verify-full' ||
+      url.searchParams.has('ssl'))
+  )
+    throw new Error('Production DATABASE_URL requires sslmode=verify-full');
+
   let databaseName: string;
   try {
     databaseName = decodeURIComponent(url.pathname.slice(1));

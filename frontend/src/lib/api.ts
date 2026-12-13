@@ -2,6 +2,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly reason?: string,
+    readonly retryAfter?: number,
   ) {
     super('Request failed');
   }
@@ -33,9 +34,11 @@ async function request(
   });
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
+    const delay = Number(response.headers.get('Retry-After'));
     throw new ApiError(
       response.status,
       object(body) && typeof body.error === 'string' ? body.error : undefined,
+      Number.isSafeInteger(delay) && delay > 0 ? delay : undefined,
     );
   }
   if (

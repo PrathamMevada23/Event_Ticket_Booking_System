@@ -1,4 +1,5 @@
 import { issueCookie, restoreSession, type BrowserPolicy } from './browser.js';
+import { networkLimit, failedLoginLimit } from './limits.js';
 import express from 'express';
 import type { Pool } from 'pg';
 import { readJsonBody } from '../../http/json-body.js';
@@ -23,7 +24,9 @@ export function createLoginRouter(
 
   router.post(
     '/login',
+    networkLimit(60),
     readJsonBody('Invalid login input'),
+    failedLoginLimit(),
     async (request, response) => {
       const input = credentialsInput.safeParse(request.body);
       if (!input.success) {

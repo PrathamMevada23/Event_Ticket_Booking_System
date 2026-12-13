@@ -500,3 +500,25 @@ form [role='status'] {
     transform: translateY(2px);
   }
 }
+
+/* Keep the footer in flow without painting it above pending results. */
+main[aria-busy='true'] + footer,
+main:has(.skeleton) + footer {
+  visibility: hidden;
+}
+.session-wait,
+.ledger-wait {
+  min-height: 80svh;
+  color: var(--color-muted);
+}
+.session-wait .meta,
+.ledger-wait .meta {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+.ledger-wait {
+  padding-top: 1.75rem;
+}
+.ledger-wait .skeleton {
+  border-left-width: 0.35rem;
+}

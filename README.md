@@ -94,9 +94,9 @@ Open [the development frontend](http://127.0.0.1:5173). The dev server forwards 
 
 ## Browser deployment
 
-Serve `frontend/dist` and proxy `/api` to Express at one HTTPS origin. Route direct GETs for `/login`, `/register`, `/events`, `/bookings` and `/admin` to `index.html`. Keep API errors outside the SPA fallback. Preserve Origin, Cookie, Set-Cookie and X-Counterfoil headers. Disable shared caching for private responses. Keep CORS closed.
+In production Express serves the built React app and API on one origin. Build both packages from their lockfiles. Set `NODE_ENV=production`, an exact HTTPS `APP_ORIGIN`, a stable `JWT_SECRET` and a verified TLS `DATABASE_URL`. From `backend`, start with `node dist/server.js`. Local development still uses Vite and loopback.
 
-Set `NODE_ENV=production`, `APP_ORIGIN=https://your-public-host.example` (no path or trailing slash), a stable secret and the database URL on the server. Missing or unsafe production origins prevent startup. The current API listens on loopback and needs a co-located proxy or a separate hosting adapter for public ingress. Vite's dev proxy is not included in the build. See [browser authentication](docs/browser-auth-proposal.md) for cookie scope, expiry and the planned hosting configuration.
+See [Render and Neon setup, proxy trust and Stage 5A results](docs/production.md), [browser authentication](docs/browser-auth-proposal.md) and [API limits](docs/api.md). GitHub Actions checks both packages on push and pull request, including builds and backend PostgreSQL integration tests.
 
 ## Environment
 
@@ -104,6 +104,7 @@ Set `NODE_ENV=production`, `APP_ORIGIN=https://your-public-host.example` (no pat
 | ----------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------- |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Root `.env`                           | Local development database settings                           |
 | `POSTGRES_TEST_PASSWORD`, `POSTGRES_TEST_PORT`        | Root `.env`                           | Isolated PostgreSQL test service settings                     |
+| `HOST`, `TRUST_PROXY_HOPS` | Server environment | Local defaults are `127.0.0.1` and `0`. Production defaults to `0.0.0.0` with no proxy trust. |
 | `PORT`                                                | `backend/.env`                        | Local HTTP port, default `3000`                               |
 | `DATABASE_URL`                                        | `backend/.env`                        | Development PostgreSQL connection for the API and migrations  |
 | `APP_ORIGIN` | Backend environment or `backend/.env` | Defaults to `http://127.0.0.1:5173` locally. Required HTTPS origin in production. |

@@ -387,16 +387,21 @@ dialog .danger {
   }
 }
 @media (max-width: 700px) {
-  .mast:has(nav) {
+  .mast:has(nav, .nav-space) {
+    grid-template-rows: minmax(44px, auto) auto;
     display: grid;
     grid-template-columns: 1fr auto;
     padding-top: 0.75rem;
   }
-  .mast nav {
+  .mast nav,
+  .nav-space {
     grid-row: 2;
     grid-column: 1/-1;
     margin-top: 0.4rem;
     gap: 1.6rem;
+  }
+  .nav-space {
+    height: calc(1lh + 1.5rem);
   }
   .programme .ticket {
     grid-template-columns: clamp(4.75rem, 21vw, 7rem) minmax(0, 1fr);

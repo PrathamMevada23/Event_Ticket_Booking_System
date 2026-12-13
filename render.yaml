@@ -1,0 +1,30 @@
+# Repository root. Review docs/production.md and supply secrets before provisioning.
+services:
+  - type: web
+    name: counterfoil
+    runtime: node
+    plan: starter
+    autoDeployTrigger: 'off'
+    buildCommand: >-
+      (cd backend && npm ci --include=dev && npm run build) &&
+      (cd frontend && npm ci --include=dev && npm run build)
+    preDeployCommand: cd backend && DATABASE_URL="$MIGRATION_DATABASE_URL" node dist/database/migrate-cli.js
+    startCommand: cd backend && node dist/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22.23.2'
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY_HOPS
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false

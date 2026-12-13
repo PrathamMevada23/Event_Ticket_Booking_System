@@ -25,6 +25,8 @@ export function App() {
       previousPage.current = page;
     }
   }, [page]);
+  const restoring =
+    phase === 'checking' && ['/admin', '/events', '/bookings'].includes(page);
   const admin = session?.role === 'admin';
   const archive = page === '/bookings';
   function link(path: string, label: string) {
@@ -67,11 +69,13 @@ export function App() {
               Sign out <span aria-hidden="true">↗</span>
             </button>
           </>
+        ) : restoring ? (
+          <div aria-hidden="true" className="nav-space" />
         ) : (
           <span className="meta">The box office</span>
         )}
       </header>
-      <main ref={main}>
+      <main ref={main} aria-busy={phase === 'checking'}>
         {admin && page === '/admin' ? (
           <BoxOffice
             userId={session.userId}
@@ -89,7 +93,13 @@ export function App() {
         ) : (
           <>
             <h1 className="sr-only">Event Ticket Booking System</h1>
-            {phase === 'checking' || phase === 'leaving' ? (
+            {restoring ? (
+              <div className="programme session-wait" role="status">
+                <span className="meta">Checking your session…</span>
+                <div className="skeleton" aria-hidden="true" />
+                <div className="skeleton" aria-hidden="true" />
+              </div>
+            ) : phase === 'checking' || phase === 'leaving' ? (
               <p className="meta text-center" role="status">
                 {phase === 'checking'
                   ? 'Checking your session…'

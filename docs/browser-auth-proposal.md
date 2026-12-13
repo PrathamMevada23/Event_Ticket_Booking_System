@@ -33,7 +33,7 @@ Use `Cache-Control: no-store` for authentication responses and private data. Unm
 
 During development use `http://127.0.0.1:5173` as the default APP_ORIGIN. Vite proxies relative /api calls to the API on port 3000. Keep the hostname consistent. Cookies are not port-isolated. Use a dedicated trusted host.
 
-For the planned [Render web service](https://render.com/docs/web-services) configure NODE_ENV=production, a stable JWT_SECRET and APP_ORIGIN as the exact public HTTPS origin. Fail closed if the origin is absent or unsafe. The current server binds loopback only. Deployment separately needs the assigned PORT on 0.0.0.0, Express serving the built frontend and SPA fallback for direct navigation after API routing. Preserve Origin and Set-Cookie through TLS termination. Neon needs no session schema. No deployment is part of this checkpoint.
+Express serves the compiled app on the same origin in production. Preserve Origin, Cookie, Set-Cookie and X-Counterfoil through TLS termination. See [production configuration](production.md) for the required environment and trusted proxy settings.
 
 ## Test migration
 

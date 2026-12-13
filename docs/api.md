@@ -2,6 +2,12 @@
 
 Use relative `/api` URLs from the frontend. The Vite development proxy forwards them to the Express server. Send JSON bodies with `Content-Type: application/json`. All event and booking routes require authentication. Responses containing private data use `Cache-Control: no-store`. The original 11 assessment endpoints support bearer clients. Browsers opt into cookie login and use two additional session endpoints.
 
+## Authentication request limits
+
+Browser and API clients share separate network budgets of 60 login attempts and 30 registration attempts per minute. The network key uses the client IPv4 address or IPv6 /56 prefix. Ten failed logins with valid input for the same normalized email and network exhaust a second ten-minute budget. Successful logins are removed from that second count. Invalid JSON still consumes the network budget. Existing bearer tokens and session checks are unaffected.
+
+HTTP 429 returns `{"error":"Too many attempts. Try again later."}` with `Retry-After` in seconds. Wait before manually trying again. Limits use in-memory windows per process. See [proxy configuration](production.md).
+
 ## Browser sessions
 
 | Request | Behavior |

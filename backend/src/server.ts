@@ -1,15 +1,14 @@
 import { createApp } from './app.js';
 import { getAuthConfig } from './config/auth.js';
 import { getDevelopmentDatabaseConfig } from './config/database.js';
-import { resolvePort } from './config/port.js';
+import { getServerConfig } from './config/port.js';
 import { createDatabasePool } from './database/pool.js';
 
-const host = '127.0.0.1';
-const port = resolvePort(process.env.PORT);
+const { host, port, frontendDir, proxyHops } = getServerConfig(process.env);
+const auth = getAuthConfig(process.env);
 const pool = createDatabasePool(getDevelopmentDatabaseConfig(process.env));
-
-createApp({ pool, ...getAuthConfig(process.env) })
+createApp({ pool, ...auth, frontendDir, proxyHops })
   .listen(port, host)
   .once('listening', () => {
-    console.log(`API listening at http://${host}:${port}`);
+    console.log(`Counterfoil listening on ${host} port ${port}`);
   });

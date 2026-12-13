@@ -72,7 +72,14 @@ export function Entrance({ register, notice, switchPage, onSuccess }: Props) {
       onSuccess(await authenticate(register, address, secret));
     } catch (reason) {
       const status = reason instanceof ApiError ? reason.status : 0;
-      if (status === 401) setError('Incorrect email or password. Try again.');
+      if (reason instanceof ApiError && status === 429) {
+        setError(
+          reason.retryAfter
+            ? `Too many attempts. Try again in ${reason.retryAfter} seconds.`
+            : 'Too many attempts. Try again later.',
+        );
+      } else if (status === 401)
+        setError('Incorrect email or password. Try again.');
       else if (status === 409)
         setError('This email is already registered. Sign in instead.');
       else if (status === 400)

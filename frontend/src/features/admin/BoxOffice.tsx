@@ -81,7 +81,11 @@ export function BoxOffice({ userId, endSession }: Props) {
           </button>
         </div>
       ) : !events ? (
-        <p role="status">Loading inventory…</p>
+        <div role="status" className="ledger-wait">
+          <span className="meta">Loading inventory…</span>
+          <div className="skeleton" aria-hidden="true" />
+          <div className="skeleton" aria-hidden="true" />
+        </div>
       ) : (
         <>
           <div className="ledger-key meta">

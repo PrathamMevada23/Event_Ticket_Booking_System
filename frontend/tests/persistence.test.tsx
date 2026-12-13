@@ -330,3 +330,24 @@ test('a hidden administrator tab discards private content on an account change n
     channel.close();
   }
 });
+
+test.each([false, true])(
+  'a rate limit explains how to recover without replaying credentials (register %s)',
+  async (registering) => {
+    const calls = browserApi((path) =>
+      path === sessionPath
+        ? anonymous()
+        : Response.json(
+            { error: 'Too many attempts' },
+            { status: 429, headers: { 'Retry-After': '90' } },
+          ),
+    );
+    visit(registering ? '/register' : '/login');
+    await screen.findByLabelText(/email/i);
+    submit(registering ? /create account/i : signIn);
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /too many.*try again.*90 seconds/i,
+    );
+    expect(calls.filter((r) => r.method === 'POST')).toHaveLength(1);
+  },
+);
