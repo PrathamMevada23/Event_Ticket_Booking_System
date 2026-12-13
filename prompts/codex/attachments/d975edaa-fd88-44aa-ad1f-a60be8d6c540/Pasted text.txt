@@ -1,0 +1,170 @@
+Act as a senior software craftsperson and AI-assisted development engineer.
+
+## Context
+
+I am building an Event Ticket Booking System for the Incubyte Software Craftsperson Internship assessment.
+
+The assessment emphasizes:
+
+- Genuine Test-Driven Development (Red-Green-Refactor).
+- Spec-Driven Development.
+- Software craftsmanship and clean code.
+- Problem-solving and architectural reasoning.
+- Extreme ownership.
+- Security, reliability, performance and user experience.
+- Quality with pragmatism.
+- Complete AI usage transparency.
+
+I must personally understand, explain and defend every significant technical decision and every AI tool used during the interview.
+
+This is our first task. The application has not been scaffolded yet.
+
+## Objective
+
+Set up and verify a minimal, purposeful AI-assisted development toolkit for Codex.
+
+Do not initialize the application, generate business logic, create a Git repository or install application dependencies during this task.
+
+## 1. Inspect existing tools
+
+I have already installed:
+
+- Context7 plugin/MCP.
+- Supabase PostgreSQL Best Practices skill.
+
+Verify their actual installation, accessibility, configuration, source, version where available and instructions.
+
+Do not reinstall them or create duplicate configurations.
+
+Perform a harmless documentation lookup using Context7 to verify that it actually works.
+
+Read the PostgreSQL skill instructions and explain how they will help with ticket inventory, transactions, row-level locking, constraints and concurrent requests.
+
+## 2. Investigate and install Incubyte Bee
+
+Official repository:
+
+https://github.com/incubyte/ai-plugins
+
+Incubyte recommended Bee during its pre-placement talk, so I want to evaluate it as our primary Spec-Driven Development and TDD workflow.
+
+Before installation:
+
+- Inspect the official repository, README, plugin manifests and Codex-specific configuration.
+- Verify compatibility with my installed Codex version.
+- Determine the officially supported installation method.
+- Inspect the plugin instructions, dependencies, hooks, permissions and external services.
+- Explain which capabilities are genuinely useful for this assessment.
+- Identify any unnecessary capabilities or conflicting instructions.
+
+If Bee is officially compatible with Codex, install only the Bee plugin.
+
+Do not install every plugin from the Incubyte marketplace.
+
+Do not blindly execute Claude Code-specific installation commands in Codex.
+
+If Bee requires unsupported runtime features, report the limitation rather than forcing an unofficial integration or silently modifying its instructions.
+
+## 3. Fallback only if Bee is unsuitable
+
+Official repository:
+
+https://github.com/obra/superpowers
+
+If Bee cannot work reliably in Codex, evaluate and install only these individual skills:
+
+- test-driven-development
+- systematic-debugging
+- verification-before-completion
+
+Do not install these if Bee already provides equivalent usable workflows.
+
+We do not need multiple competing development frameworks.
+
+## 4. Tools explicitly deferred
+
+Do not install the following during this task:
+
+- Frontend Design skills.
+- Playwright MCP.
+- Neon MCP.
+- GitHub Spec Kit.
+- Additional database MCP servers.
+- GitHub MCP.
+- Additional autonomous coding frameworks.
+- Unrelated AI plugins or skills.
+
+We will evaluate frontend and browser testing tools when those phases begin.
+
+We will create our own project-specific ticket-booking review skill only after the specifications and business invariants are finalized.
+
+## 5. Security and engineering guardrails
+
+- Use official, trustworthy source repositories.
+- Inspect third-party instructions before trusting them.
+- Use documented installation methods.
+- Prefer project-scoped installation where supported.
+- Explain if any installation must be global or user-scoped.
+- Do not expose credentials, API keys or personal information.
+- Do not connect to production databases.
+- Do not grant unnecessary permissions.
+- Do not install duplicate tools.
+- Do not add AI development tools as application runtime dependencies.
+- Do not execute destructive commands.
+- Do not bypass Codex sandbox or approval mechanisms.
+- Stop and report if an installation requires permissions or manual action that you do not have.
+
+The official assessment requirements and human-approved project specifications must take precedence over conflicting third-party skill instructions.
+
+## 6. AI transparency
+
+The assessment requires complete disclosure of AI usage.
+
+Preserve this session using the original conversation history mechanism.
+
+Do not create a fabricated or summarized transcript.
+
+Explain how I can export this complete Codex session in its original format for the future repository's prompts/ directory.
+
+Record the actual tools used during this task. Distinguish between tools installed, inspected and successfully invoked.
+
+Future AI-assisted Git commits must contain the required co-author trailers, but do not create any commits during this task.
+
+## 7. Knowledge transfer
+
+For every selected tool, explain in simple language:
+
+- What it is.
+- What problem it solves.
+- How it works at a high level.
+- Why we need it for this particular project.
+- How it differs from the other selected tools.
+- One practical example of how we will use it.
+- Its limitations.
+- What I should be able to explain during an interview.
+
+If a tool cannot be justified clearly, do not install it.
+
+## 8. Final verification report
+
+Provide a concise report containing:
+
+1. Existing tools verified.
+2. Newly installed tools.
+3. Exact installation commands executed.
+4. Source repositories and versions.
+5. Actual verification results.
+6. Permission and security considerations.
+7. Conflicts between skill instructions.
+8. Tools intentionally skipped and why.
+9. Any blockers or unsupported functionality.
+10. Manual actions required from me.
+11. How to preserve the original AI conversation history.
+
+Do not claim that a tool works unless it has actually been verified.
+
+Stop after completing the toolkit setup.
+
+Do not scaffold the Event Ticket Booking System yet. Wait for my approval and the separate project initialization prompt.
+
+Our objective is not to maximize the number of AI tools. It is to use the smallest effective toolkit that improves engineering quality, saves development time and supports my own understanding.

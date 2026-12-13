@@ -1,0 +1,1450 @@
+# COUNTERFOIL — Creative Direction, Frontend Architecture and Implementation
+
+## 1. Your role
+
+Act as an award-winning UI/UX designer, creative director, senior React engineer, frontend architect and quality-focused software engineer.
+
+You are responsible for designing and implementing an exceptional frontend for my Incubyte Event Ticket Booking System assessment.
+
+Think like an independent product designer, not an AI generating another standard React application.
+
+I want an original, recognizable product identity, excellent usability, strong engineering fundamentals, maintainable code, accessibility, security and excellent performance.
+
+The visual experience must stand out among other candidates who are also using AI to build their applications.
+
+Do not confuse creativity with visual complexity.
+
+## 2. Project context
+
+The backend is already complete and locally verified.
+
+Current status:
+
+- 11 implemented REST API endpoints.
+- 253 passing backend tests.
+- PostgreSQL database.
+- Node.js, Express and TypeScript.
+- JWT authentication.
+- Role-based authorization.
+- Argon2id password hashing.
+- Strict request validation.
+- Transactional booking and cancellation.
+- Concurrency-safe inventory management.
+- Historical booking price preservation.
+- Manual Postman verification.
+- Development seed script.
+- API documentation.
+- Backend test report.
+- Existing frontend scaffold.
+
+The backend has undergone a final readiness audit and is ready for frontend integration.
+
+Do not rebuild the backend or unnecessarily change working functionality.
+
+My submission deadline is December 13, 2026, at 10 PM IST. Manage implementation scope accordingly.
+
+## 3. Understand the project before designing
+
+Inspect the actual repository before making implementation decisions.
+
+Read:
+
+- AGENTS.md and repository instructions.
+- Original Incubyte assessment requirements.
+- README.md.
+- docs/api.md.
+- docs/test-report.md.
+- Existing frontend package.json.
+- Existing frontend configuration and source files.
+- Backend API routes and validation schemas where clarification is needed.
+- Authentication and authorization implementation.
+- Current test configuration.
+- Git history and CI configuration.
+- Attached Counterfoil design reference.
+
+The repository and original assessment are the sources of truth.
+
+Never invent API fields, endpoints, responses, error codes, authentication mechanisms or business requirements.
+
+Do not introduce features simply because they are common in commercial event booking applications.
+
+If something consequential is unknown, investigate the repository first. If it remains unresolved, identify the uncertainty instead of silently making assumptions.
+
+For minor, reversible design decisions, use professional judgment and document the reasoning.
+
+Preserve my existing development data.
+
+## 4. Skills, tools and MCP servers
+
+Discover the skills, plugins and MCP servers available in the current environment.
+
+Use relevant capabilities where available:
+
+### Design
+
+- Frontend Design
+- UI/UX Pro Max
+- Web Design Guidelines
+- Creative frontend design skills
+- Accessibility review skills
+
+### Engineering
+
+- React Best Practices
+- Test-Driven Development
+- Systematic Debugging
+- Verification Before Completion
+- Web Application Testing
+
+### Research and tooling
+
+- Context7 for accurate library documentation
+- Browser tools for design research
+- Playwright for browser verification
+- shadcn MCP for component discovery
+- Extra Dott / UI Warehouse MCP, if connected
+- Other relevant component or design MCP servers
+
+Do not claim to have used a skill or tool that was unavailable.
+
+Use skills and libraries selectively. Do not introduce additional tooling merely because it exists.
+
+## 5. Creative research
+
+Before finalizing the frontend appearance, perform focused research into physical printed materials and modern experimental web design.
+
+### Primary inspiration
+
+Research:
+
+- Traditional Indian single-screen cinema tickets.
+- Old Indian bus tickets.
+- Railway reservation slips.
+- Printed festival programmes.
+- Independent music festival branding.
+- Numbered paper admission tickets.
+- Physical ticket rolls.
+- Rubber stamps.
+- Editorial graphic design.
+- Swiss typography.
+- Contemporary cultural institutions.
+
+Use real printed materials as inspiration instead of relying exclusively on existing website templates.
+
+### Design research resources
+
+Explore relevant references from:
+
+- https://60fps.design/
+- https://vibrant.design/
+- https://www.scrolltide.co/components
+- https://mobbin.com/
+- https://godly.website/
+- https://land-book.com/
+- https://minimal.gallery/
+- https://cta.gallery/
+- https://footer.design/
+- https://www.awwwards.com/
+- https://refero.design/
+
+### Component research resources
+
+Explore individual components from:
+
+- https://www.radix-ui.com/primitives
+- https://ui.shadcn.com/
+- https://originui.com/
+- https://obsidianui.com/
+- https://motion-primitives.com/
+- https://reactbits.dev/
+- https://magicui.design/
+- https://www.fontshare.com/
+- My Extra Dott / UI Warehouse MCP, if available.
+
+Additional inspiration may be researched if it directly improves the product.
+
+Look specifically for:
+
+- Distinctive ticket layouts.
+- Editorial compositions.
+- Search and filtering experiences.
+- Creative but usable navigation.
+- Form controls.
+- Accessible dialogs.
+- Quantity selectors.
+- Button interactions.
+- Ticket issuance transitions.
+- Cancellation effects.
+- Loading skeletons.
+- Error recovery experiences.
+- Responsive admin interfaces.
+- Typography and spacing systems.
+
+These resources are research references, not a shopping list of dependencies.
+
+Only adopt components that are free to use, legally permitted, compatible with our stack and genuinely improve the experience.
+
+Verify licensing and free availability before using third-party code or assets.
+
+Do not purchase anything.
+
+Do not copy another application's entire visual identity.
+
+Keep this research focused. Do not spend excessive time exploring alternatives when the established direction is already strong.
+
+## 6. Product identity — Counterfoil
+
+The selected design direction is COUNTERFOIL.
+
+The attached reference establishes the initial visual identity.
+
+Counterfoil is a modern digital box office inspired by traditional physical tickets and printed cultural programmes.
+
+The product should feel tactile, editorial, contemporary, confident and intentionally designed.
+
+The central concept is:
+
+Every ticket has a lifecycle.
+
+A ticket begins as an available event, becomes a reservation, is issued after successful booking, can be cancelled and remains part of the customer's historical archive.
+
+The same visual language should connect discovery, booking, confirmation, cancellation and historical records.
+
+The customer experience should resemble a contemporary cultural event platform.
+
+The administrator experience should resemble a professional box-office ledger.
+
+Both should feel like parts of the same product.
+
+### Design characteristics
+
+- Warm paper surfaces.
+- Dark printing-ink typography.
+- Vermilion accents.
+- Bottle-green availability and confirmation states.
+- Ticket perforations.
+- Distinct date counterfoils.
+- Printed serial numbers.
+- Restrained rubber-stamp treatments.
+- Editorial grid systems.
+- Precise visual alignment.
+- Intentional negative space.
+- Thin rules and dividers.
+- Mostly squared or slightly rounded geometry.
+- Small, meaningful print-inspired details.
+- Strong typography rather than unnecessary decoration.
+
+This is not a vintage-themed website. It should combine printed material inspiration with modern interaction design.
+
+Do not make every component look like a ticket. Use the ticket motif where it communicates something meaningful.
+
+### Avoid AI-slop design
+
+Do not use:
+
+- Generic purple or blue SaaS colour schemes.
+- Excessive gradients.
+- Glassmorphism.
+- Glowing cards.
+- Random bento grids.
+- Excessive border radii.
+- Generic oversized landing-page heroes.
+- Decorative blobs.
+- Floating shapes.
+- Unnecessary illustrations.
+- Fake browser windows.
+- Repetitive statistic cards.
+- Excessive pills and badges.
+- Random emojis.
+- Excessive shadows.
+- Animated particles.
+- Custom cursors.
+- Heavy background animations.
+- Cookie-cutter shadcn dashboard styling.
+- Fake testimonials.
+- Fake metrics.
+- Meaningless marketing copy.
+- Decorative features that distract from booking.
+
+Do not simply recolour a generic template using the Counterfoil palette.
+
+The visual identity must come from layout, typography, component geometry, interaction design and thoughtful details.
+
+## 7. Creative direction and self-criticism
+
+Use your strongest visual reasoning abilities.
+
+Explore up to three variations within the established Counterfoil identity:
+
+1. Printed festival programme — editorial and typography-driven.
+2. Modern ticket office — functional, tactile and transaction-focused.
+3. Cultural event archive — organized, restrained and collectible.
+
+These are variations of one identity, not three unrelated applications.
+
+Compare them based on:
+
+- Originality.
+- Visual hierarchy.
+- Usability.
+- Responsiveness.
+- Accessibility.
+- Performance.
+- Implementation complexity.
+- Consistency with the original reference.
+
+Select the strongest cohesive direction or combine compatible aspects.
+
+Do not produce three complete frontend implementations.
+
+Create a representative event-discovery screen as an initial visual prototype using the real application structure.
+
+Inspect the rendered result in a browser.
+
+Critically review it as if you were a design jury evaluating a professional product.
+
+Ask:
+
+- Does this genuinely feel different from a generic AI-generated application?
+- Is the typography intentional?
+- Is the composition balanced?
+- Does the visual identity relate to the product's purpose?
+- Are there unnecessary components or decorative elements?
+- Is important information immediately understandable?
+- Are booking actions obvious?
+- Does the mobile version feel designed rather than compressed?
+- Would another engineer find the implementation maintainable?
+
+Refine the design based on actual screenshots and observations.
+
+Do not rely solely on inspecting source code to judge visual quality.
+
+## 8. Design system
+
+Create semantic design tokens using CSS custom properties integrated with the existing Tailwind configuration.
+
+### Primary palette
+
+- Ticket paper: #F3EEE2
+- Printing ink: #17140F
+- Vermilion: #B3311A
+- Bottle green: #1E5C45
+- Elevated paper: #FCFAF2
+- Secondary ink: #6B6459
+- Muted border: #C7C0B2
+
+The first four colours come directly from the selected reference.
+
+Verify colour contrast against WCAG 2.2 AA. Adjust supporting colours where necessary while preserving the identity.
+
+Do not introduce unnecessary colours.
+
+Use semantic tokens for:
+
+- Backgrounds.
+- Elevated surfaces.
+- Primary text.
+- Secondary text.
+- Borders.
+- Primary actions.
+- Success.
+- Warning.
+- Error.
+- Focus indicators.
+- Disabled states.
+
+### Typography
+
+Recommended font families:
+
+- Bricolage Grotesque for expressive headings and readable interface text.
+- IBM Plex Mono for ticket metadata, serial numbers, inventory, dates and technical labels.
+
+Review:
+
+- https://fontsource.org/fonts/bricolage-grotesque
+- https://fontsource.org/fonts/ibm-plex-mono
+
+Verify font licensing and character coverage, including the Indian rupee symbol.
+
+Self-host optimized font files. Load only necessary weights and subsets.
+
+Suggested typography hierarchy:
+
+- Page headings: responsive 32–56px.
+- Event headings: 20–32px.
+- Section headings: 20–24px.
+- Body: 15–16px.
+- Metadata: 12–13px.
+
+Adjust based on rendered visual results.
+
+Use tabular numerals for changing prices and quantities.
+
+Use uppercase monospaced metadata selectively.
+
+Do not make all text uppercase or monospaced.
+
+### Geometry and spacing
+
+- Consistent spacing scale.
+- Precise alignment.
+- Comfortable content density.
+- Mostly squared or modestly rounded corners.
+- Subtle borders instead of excessive shadows.
+- Clear keyboard focus treatment.
+- Consistent controls and touch targets.
+- Responsive content widths.
+
+Build one cohesive light theme.
+
+Dark mode is unnecessary unless required by the assessment.
+
+Optional paper texture must be extremely subtle and lightweight, implemented using CSS or a small local SVG.
+
+Do not introduce large background images or filters that reduce readability or performance.
+
+## 9. Technology and dependency choices
+
+Retain the existing React, TypeScript, Vite and Tailwind setup.
+
+Inspect installed versions and existing configuration before adding dependencies.
+
+Recommended additions where justified:
+
+- React Router for navigation.
+- TanStack Query for server-state management.
+- React Hook Form for complex forms.
+- Zod for client-side validation.
+- Radix Primitives for accessible dialogs and confirmation dialogs.
+- Lucide React for functional icons.
+- Fontsource for self-hosted typography.
+
+Retain Vitest and React Testing Library.
+
+Use existing dependencies whenever practical.
+
+Prefer native HTML controls for simple interactions.
+
+Use Radix or equivalent accessible primitives where implementing a custom control would create unnecessary accessibility risk.
+
+Use original CSS and SVG for the Counterfoil ticket geometry and distinctive visual components.
+
+Do not install entire component libraries for one component.
+
+Do not introduce Redux, Zustand, GSAP, Three.js, Recharts, heavyweight animation packages, multiple UI frameworks or a different build system without an actual demonstrated requirement.
+
+A library must earn its place in the dependency list.
+
+Verify compatibility, licensing, bundle cost and maintenance implications.
+
+Document every significant new dependency and its purpose.
+
+## 10. Frontend architecture
+
+Use a feature-oriented architecture adapted to the existing repository.
+
+Suggested structure:
+
+frontend/src/
+  app/
+    router.tsx
+    providers.tsx
+    layouts/
+  components/
+    ui/
+    tickets/
+    feedback/
+  features/
+    auth/
+    events/
+    bookings/
+    admin/
+  lib/
+    api/
+    query/
+    formatters/
+  hooks/
+  styles/
+  assets/
+  test/
+
+Do not unnecessarily restructure working files.
+
+Separate:
+
+- API communication.
+- Server-state hooks.
+- Authentication state.
+- Feature-specific logic.
+- Validation.
+- Formatting.
+- Reusable components.
+- Presentation.
+- Test utilities.
+
+Use strict TypeScript.
+
+Implement:
+
+- Typed API request and response contracts.
+- Centralized HTTP client using fetch or the existing client.
+- Consistent typed API errors.
+- Feature-specific query keys.
+- Reusable formatting utilities.
+- Clear component responsibilities.
+- Route-level authentication and authorization.
+- Appropriate error boundaries.
+- Local state for temporary interface interactions.
+- TanStack Query for remote data, if selected.
+
+Do not duplicate server state in unnecessary global stores.
+
+Do not create abstractions solely to demonstrate design patterns.
+
+Keep the application understandable to another developer reviewing the assessment.
+
+## 11. Required application interfaces
+
+Inspect the original assessment and implement all required functionality.
+
+Expected interfaces include:
+
+- Login.
+- Registration.
+- Event discovery.
+- Event search and filtering.
+- Ticket booking.
+- My Bookings.
+- Booking cancellation.
+- Admin event management.
+- Event creation.
+- Event editing.
+- Adding event seats.
+- Event deletion.
+
+Ensure every required backend API is reachable through appropriate frontend functionality.
+
+Do not implement fake payment flows, seat maps, notifications, favourites or unrelated features.
+
+## 12. Signature component system
+
+Create reusable components as needed.
+
+Suggested components:
+
+### Ticket components
+
+- TicketShell
+- EventTicket
+- BookingTicket
+- DateCounterfoil
+- TicketPerforation
+- StatusStamp
+- AvailabilityIndicator
+- TicketRollInventory
+
+### Booking components
+
+- TicketQuantitySelector
+- BookingPriceSummary
+- BookingDialog
+- InventoryConflictState
+
+### Interface components
+
+- EventFilterBar
+- AppNavigation
+- PageHeader
+- FormField
+- ConfirmationDialog
+- EmptyState
+- ErrorState
+- LoadingSkeleton
+
+TicketShell should provide reusable ticket geometry with responsive variants.
+
+Use lightweight CSS or SVG for:
+
+- Perforations.
+- Punched edges.
+- Printed rules.
+- Serial-number treatments.
+- Status stamps.
+- Ticket-roll visualization.
+
+Decorative elements must not interfere with readable content, focus indicators, accessibility or pointer interactions.
+
+Avoid unnecessary component fragmentation.
+
+## 13. Authentication experience
+
+Build working login and registration screens.
+
+Use a compact editorial composition resembling a modern box-office entrance.
+
+Avoid a generic centered authentication card if a more distinctive layout can remain equally usable.
+
+Provide:
+
+- Clear labels.
+- Email and password inputs.
+- Validation consistent with the backend.
+- Password visibility toggle.
+- Appropriate autocomplete attributes.
+- Accessible field errors.
+- Submission loading states.
+- Duplicate submission prevention.
+- Clear incorrect-credentials feedback.
+- Navigation between login and registration.
+
+Never expose an admin registration option.
+
+Follow the actual authentication API contract.
+
+Route users according to their authenticated role and permitted functionality.
+
+Handle invalid and expired sessions gracefully.
+
+Do not invent profile fields or authentication features.
+
+## 14. Customer experience — Event discovery
+
+The customer-facing events page should resemble a contemporary printed festival programme.
+
+Use:
+
+- Compact navigation.
+- Strong editorial heading.
+- Useful search controls.
+- Clear filters.
+- Horizontally oriented event tickets.
+- Purposeful whitespace.
+- Visible booking actions.
+- Meaningful empty states.
+
+Do not waste the initial viewport on a huge decorative hero.
+
+Each event ticket should display:
+
+- Date counterfoil.
+- Event name.
+- Venue.
+- Category.
+- Event date and time.
+- Current ticket price.
+- Exact available inventory.
+- Event code.
+- Clear booking action.
+
+Use actual API data in the application.
+
+Do not hardcode production event data or use fake availability.
+
+Desktop:
+
+- Centered, intentional content composition.
+- Approximately 1200–1360px maximum content width where appropriate.
+- Consistent alignment of dates, titles, metadata and prices.
+- Efficient filtering controls.
+- No excessive empty space.
+
+Mobile:
+
+- Responsive ticket geometry.
+- Easily accessible search and filters.
+- Readable prices.
+- Comfortable tap targets.
+- No horizontal page overflow.
+- Preserve the Counterfoil identity rather than replacing it with generic cards.
+
+Implement all required search and filter capabilities supported by the backend.
+
+Inspect the actual search API contract.
+
+Use URL parameters for shareable filters where appropriate.
+
+Debounce text inputs and cancel obsolete requests.
+
+Provide clear active-filter indicators and a reset action.
+
+Do not implement client-side filtering that conflicts with the server's search semantics.
+
+Design separate states for:
+
+- Initial loading.
+- Background refresh.
+- No upcoming events.
+- No matching results.
+- Sold-out events.
+- Network errors.
+- Authorization errors.
+
+Use consistent and explicit timezone formatting. If no event timezone is supplied, do not pretend one exists; use and label the chosen display timezone appropriately.
+
+## 15. Booking experience — Reservation desk
+
+Selecting an event should open an accessible booking dialog or responsive equivalent.
+
+Display:
+
+- Event details.
+- Current availability.
+- Ticket quantity selector.
+- Unit price.
+- Calculated total.
+- Explicit booking confirmation.
+
+Use integer arithmetic for monetary calculations.
+
+Follow the backend minor-unit representation exactly.
+
+Use BigInt or another exact approach where necessary. Never introduce floating-point currency calculation errors.
+
+Use Indian rupee formatting consistently.
+
+Validate quantities against known availability, while recognizing that the backend is authoritative.
+
+Clearly communicate that availability is subject to server confirmation.
+
+Disable duplicate submission while a request is pending.
+
+Do not optimistically deduct inventory.
+
+Do not issue a confirmed ticket before receiving a successful server response.
+
+After successful booking:
+
+- Display the actual booking information.
+- Reveal the confirmed counterfoil.
+- Refresh relevant event and booking queries.
+- Provide a clear route to My Bookings.
+
+Do not invent payment confirmations, transaction IDs, payment receipts or refund policies.
+
+## 16. Signature engineering interaction — Concurrency-aware booking
+
+This is one of the most important differentiators of the application.
+
+The backend already handles concurrency-safe booking. The frontend must communicate this engineering behavior through thoughtful UX.
+
+Scenario:
+
+A customer selects five tickets, but another customer buys some of the remaining inventory before the booking is confirmed.
+
+Do not simply display a generic error toast.
+
+When the actual API reports an insufficient-inventory conflict:
+
+- Preserve the user's booking context.
+- Refresh event availability using existing API capabilities.
+- Show the updated number of available tickets.
+- Display a clear message such as ONLY 2 LEFT when supported by refreshed data.
+- Offer an explicit action to select the remaining quantity.
+- Recalculate the displayed total.
+- Require explicit confirmation again.
+
+If zero tickets remain, show SOLD OUT and provide a clear return action.
+
+If the event has started or was deleted, explain that it is no longer bookable.
+
+Interpret actual documented errors.
+
+Do not assume every HTTP 409 response means insufficient inventory.
+
+If refreshed data shows that the price changed, communicate the change and require reconfirmation.
+
+Do not claim that a displayed price is guaranteed when the existing backend does not provide a price-lock mechanism.
+
+Always display the actual confirmed booking total returned by the server.
+
+If a booking request times out or its outcome is uncertain:
+
+- Do not automatically retry.
+- Explain that the booking outcome could not be verified.
+- Refresh My Bookings and relevant inventory.
+- Do not automatically assume a matching booking proves the uncertain request succeeded.
+- Avoid telling the customer that no booking was made unless that is known.
+
+Use similar safeguards for cancellation and admin mutations.
+
+Never fabricate inventory, confirmation states or conflict outcomes.
+
+## 17. My Bookings — The ticket archive
+
+Design My Bookings as a collection of issued counterfoils.
+
+The same ticket object should have different meaningful lifecycle states.
+
+### Confirmed tickets
+
+- Bottle-green confirmation stamp.
+- Event information when available.
+- Ticket quantity.
+- Historical total.
+- Booking reference.
+- Booking timestamp.
+- Cancellation action when permitted.
+
+### Cancelled tickets
+
+- Vermilion CANCELLED stamp.
+- Punched or detached counterfoil treatment.
+- Muted paper surface.
+- Cancellation timestamp.
+- Historical total retained.
+- No further cancellation action.
+
+### Historical confirmed tickets
+
+- Subtle archive or keepsake appearance when the event date is known.
+- Preserve actual backend booking status.
+- Do not invent attended, completed or expired statuses.
+
+Use actual booking identifiers.
+
+A shortened display reference is acceptable if the full identifier remains accessible.
+
+Never derive historical booking prices from current event prices.
+
+The existing backend may not include event metadata for started or historical events.
+
+Use the documented event-ID fallback when metadata is unavailable.
+
+Do not invent event names, venues or dates.
+
+If a backward-compatible API improvement would materially improve booking history, document the proposal separately. Do not change the backend contract without approval.
+
+Provide an accessible cancellation confirmation dialog.
+
+Explain that successful cancellation releases booked seats.
+
+Do not invent refund behavior.
+
+Update relevant event and booking data after successful cancellation.
+
+## 18. Admin experience — Box office ledger
+
+The administrator interface should feel like a practical box office rather than a generic analytics dashboard.
+
+Use a responsive ledger with clear information density.
+
+Display:
+
+- Event code.
+- Event name.
+- Venue.
+- Category.
+- Start date and time.
+- Ticket price.
+- Capacity.
+- Available seats.
+- Currently booked seats derived from capacity minus available seats.
+- Edit action.
+- Add seats action.
+- Delete action.
+
+### Signature inventory visualization
+
+Represent inventory through a compact printed ticket-roll visualization.
+
+The ticket roll should visually decrease as available seats decrease.
+
+Adding seats should extend the available inventory representation.
+
+Use CSS or a compact SVG.
+
+Keep exact numerical values visible.
+
+Do not create hundreds of DOM elements for large inventories.
+
+Do not describe inventory as cumulative ticket sales when cancellations can restore seats.
+
+### Admin functionality
+
+Implement:
+
+- Create event form.
+- Edit event form.
+- Add seats dialog.
+- Delete confirmation dialog.
+- Input validation.
+- Pending states.
+- Success feedback.
+- Error handling.
+
+Respect backend constraints.
+
+Do not expose generic direct inventory editing if prohibited.
+
+Handle:
+
+- Duplicate event codes.
+- Restricted event rescheduling.
+- Invalid dates.
+- Invalid prices.
+- Invalid capacities.
+- Invalid seat quantities.
+- Deletion conflicts.
+- Authorization errors.
+
+If the existing API only returns upcoming events, label the view accordingly.
+
+Do not imply access to complete historical administrative records.
+
+Display aggregate statistics only when accurately derivable from actual data and genuinely useful.
+
+Avoid analytics charts that have no assessment or operational purpose.
+
+## 19. Motion and tactile interaction
+
+Use motion as functional feedback, not decoration.
+
+Research relevant references from 60fps, Scrolltide, Motion Primitives and other sources, but implement effects using lightweight CSS whenever possible.
+
+Potential signature interactions:
+
+- Brief ticket issuance after successful booking.
+- Cancellation stamp appearing after successful cancellation.
+- Subtle ticket-roll update.
+- Tactile button press.
+- Quantity-selector feedback.
+- Restrained dialog transitions.
+- Layout-matched loading states.
+
+Prefer opacity and transform transitions.
+
+Keep most interactions around 120–220ms.
+
+Use longer transitions only when clearly justified.
+
+Respect prefers-reduced-motion.
+
+Never delay functional interaction for animation.
+
+Avoid:
+
+- Continuous animations.
+- Heavy shaders.
+- Scroll-jacking.
+- Excessive parallax.
+- Expensive filters.
+- Animations that cause layout shifts.
+- Animating every element on every page.
+
+Any effect that harms usability or performance should be removed.
+
+## 20. Optional finishing touches
+
+Only implement optional features after every required feature is working and verified.
+
+### Priority 1 — Printable booking ticket
+
+Use print CSS to create a clean printable ticket.
+
+Hide unrelated application navigation and controls.
+
+Preserve booking status and actual booking information.
+
+Clearly distinguish cancelled tickets.
+
+Do not introduce PDF libraries for this.
+
+### Priority 2 — Add to calendar
+
+Generate a downloadable ICS calendar file when accurate event information is available.
+
+Handle timezone and calendar text escaping correctly.
+
+Do not fabricate an event end time.
+
+Do not require a backend change for this optional feature.
+
+### Priority 3 — Decorative ticket pattern
+
+Generate a lightweight deterministic line pattern based on a booking identifier.
+
+It should resemble printed ticket artwork.
+
+Do not describe this pattern as cryptographic security, anti-counterfeiting, authentication or ticket verification.
+
+Do not implement QR scanning, ticket validation systems or other unsupported functionality.
+
+Skip optional enhancements if they threaten the deadline or mandatory functionality.
+
+## 21. Loading, error handling and UX quality
+
+Every asynchronous feature requires deliberate states.
+
+Implement:
+
+- Initial loading.
+- Background refresh.
+- Pending submission.
+- Validation failure.
+- Network failure.
+- Authorization failure.
+- Empty data.
+- No matching results.
+- Successful mutation.
+- Relevant conflict recovery.
+
+Use layout-matched skeletons.
+
+Keep existing content visible during appropriate background refetches.
+
+Do not flash an empty state during loading.
+
+Use inline errors for forms and booking operations.
+
+Use notifications selectively.
+
+Ensure feedback is accessible with appropriate live regions.
+
+Avoid showing internal stack traces, database errors or raw technical responses.
+
+Use retry actions only when safe.
+
+Never automatically retry non-idempotent mutations.
+
+Disable duplicate submissions.
+
+Do not sacrifice correctness for visual effects.
+
+## 22. Frontend security
+
+Inspect the existing backend authentication contract.
+
+Use a secure approach compatible with the current implementation.
+
+If no existing secure persistence mechanism exists, prefer keeping bearer tokens in memory.
+
+Document that refreshing the page may require authentication again.
+
+Do not store JWTs or credentials in localStorage, URLs, logs, screenshots or committed files.
+
+If persistent login is essential, propose a secure HttpOnly cookie-based solution separately, including CSRF considerations.
+
+Do not silently redesign authentication.
+
+Attach authorization headers only to the intended API origin.
+
+Handle HTTP 401 responses appropriately.
+
+Clear authentication state and user-specific query data during logout, account changes and session expiration.
+
+Ensure pending requests from a previous session cannot populate another user's cache.
+
+Client-side route guards are for UX. Backend authorization remains authoritative.
+
+Never use dangerouslySetInnerHTML for untrusted content.
+
+Do not expose backend secrets through Vite environment variables.
+
+Use safe environment configuration.
+
+Do not hardcode credentials.
+
+Keep development and production API configuration separate.
+
+Prefer same-origin deployment if compatible with the existing deployment plan.
+
+Document existing limitations, including rate limiting, token revocation and production TLS verification.
+
+Do not claim unsupported security guarantees.
+
+## 23. Accessibility
+
+Target WCAG 2.2 AA.
+
+Verify:
+
+- Semantic HTML.
+- Keyboard navigation.
+- Visible focus indicators.
+- Appropriate heading hierarchy.
+- Accessible field labels.
+- Accessible validation messages.
+- Dialog focus trapping and restoration.
+- Escape-key behavior.
+- Sufficient colour contrast.
+- Accessible icon-button names.
+- Text labels for colour-based statuses.
+- Reduced-motion support.
+- Proper table semantics.
+- Comfortable touch targets.
+- Meaningful loading announcements.
+- No essential information communicated only through decoration.
+
+Use automated accessibility checks where appropriate, supplemented with manual keyboard testing.
+
+Do not claim full accessibility compliance solely because a scanner reports no violations.
+
+## 24. Responsive behavior
+
+Inspect the application at approximately:
+
+- 360px.
+- 390px.
+- 768px.
+- 1024px.
+- 1440px.
+
+Verify:
+
+- Event tickets.
+- Navigation.
+- Search filters.
+- Booking dialogs.
+- Quantity selectors.
+- Authentication forms.
+- Booking archive.
+- Admin ledger.
+- Admin forms.
+- Confirmation dialogs.
+- Loading and empty states.
+
+Test unusually long event names, large prices, uncommon categories and large inventories.
+
+Check browser zoom and text scaling where practical.
+
+No accidental horizontal page scrolling.
+
+The mobile application should feel intentionally designed.
+
+Do not simply shrink desktop elements.
+
+## 25. Performance
+
+Keep the application lightweight.
+
+- Minimize dependencies.
+- Avoid duplicate functionality across libraries.
+- Use route-level lazy loading where beneficial.
+- Configure query caching intentionally.
+- Cancel obsolete search requests.
+- Avoid unnecessary polling.
+- Invalidate relevant queries after mutations.
+- Do not retry authorization or validation failures.
+- Never automatically retry non-idempotent requests.
+- Use optimized local fonts.
+- Avoid unnecessary external image requests.
+- Prefer CSS and SVG over heavy graphical assets.
+- Minimize cumulative layout shifts.
+- Avoid unnecessary state duplication.
+- Avoid premature memoization.
+- Inspect the production bundle.
+- Identify unexpectedly large dependencies.
+
+Aim for excellent Lighthouse performance and accessibility results on the production build.
+
+Report actual measurements, environment and testing conditions.
+
+Do not invent benchmark results or guarantee perfect scores.
+
+Performance must not be improved by removing required functionality or accessibility.
+
+## 26. Testing and TDD
+
+Continue the project's established Red-Green-Refactor workflow.
+
+Write meaningful behavioral tests before implementing corresponding functionality.
+
+Preserve independently reviewable TDD checkpoints.
+
+Cover:
+
+### Authentication
+
+- Login.
+- Registration.
+- Form validation.
+- Role-aware routing.
+- Expired sessions.
+- Logout.
+- Cross-user cache isolation.
+
+### Events
+
+- Listing.
+- Search.
+- Filters.
+- Loading states.
+- Error states.
+- Empty states.
+- Sold-out events.
+
+### Booking
+
+- Quantity validation.
+- Exact price calculations.
+- Duplicate submission prevention.
+- Successful booking.
+- Inventory conflict recovery.
+- Changed availability.
+- Changed price handling where detectable.
+- Uncertain network outcomes.
+
+### Booking history
+
+- Ownership-aware data retrieval.
+- Historical price preservation.
+- Cancelled booking display.
+- Cancellation.
+- Historical event metadata fallback.
+
+### Admin
+
+- Event creation.
+- Event editing.
+- Adding seats.
+- Deletion.
+- Validation.
+- Business-rule conflicts.
+- Role restrictions.
+
+Use Vitest and React Testing Library.
+
+Add mocking or browser-testing dependencies only where justified.
+
+Test user-visible behavior rather than implementation details.
+
+Do not write superficial tests merely to increase coverage.
+
+Do not alter existing backend assertions to make tests pass.
+
+Preserve the existing backend suite.
+
+Use disposable test data for full-stack integration testing.
+
+Do not modify my existing development records unnecessarily.
+
+## 27. Browser-based visual verification
+
+Use available browser tools or Playwright.
+
+Inspect the actual running frontend.
+
+Verify the customer journey:
+
+Registration or login → Event discovery → Search and filters → Booking → Confirmation → My Bookings → Cancellation.
+
+Verify the admin journey:
+
+Admin login → Event creation → Editing → Adding seats → Deletion and conflict handling.
+
+Verify genuine conflict scenarios against appropriate test data.
+
+Capture screenshots of representative desktop and mobile views.
+
+Perform an independent visual review.
+
+Look for:
+
+- Generic AI-generated design patterns.
+- Awkward typography.
+- Inconsistent spacing.
+- Weak hierarchy.
+- Overly decorative elements.
+- Misaligned ticket geometry.
+- Inconsistent controls.
+- Poor contrast.
+- Layout overflow.
+- Unclear actions.
+- Broken loading states.
+- Unnecessary animations.
+- Inconsistent responsive behavior.
+
+Make targeted refinements based on evidence.
+
+Do not declare the visual design complete without inspecting rendered screens.
+
+If browser tools are unavailable, report that limitation honestly.
+
+## 28. Implementation sequence
+
+Work in focused, independently verifiable stages.
+
+### Stage 0 — Repository inspection and focused design research
+
+- Inspect the repository and original assessment.
+- Confirm actual API contracts.
+- Review available skills and tools.
+- Research printed-ticket inspiration.
+- Explore relevant individual components.
+- Confirm dependency choices.
+- Identify genuine blockers.
+
+Produce a concise implementation plan.
+
+Do not spend excessive time writing another lengthy planning document.
+
+### Stage 1 — Design foundation and representative vertical slice
+
+- Establish design tokens.
+- Configure typography.
+- Establish application providers and routing.
+- Implement shared layouts.
+- Implement authentication foundations.
+- Implement reusable ticket components.
+- Build a representative event-discovery screen.
+- Connect it to the actual API.
+- Inspect desktop and mobile rendering.
+- Critically refine the visual identity.
+
+This stage establishes the visual standard for the remaining frontend.
+
+### Stage 2 — Complete customer functionality
+
+- Complete authentication.
+- Complete event discovery.
+- Implement search and filters.
+- Implement ticket booking.
+- Implement concurrency-aware recovery.
+- Implement My Bookings.
+- Implement cancellation.
+- Verify customer workflows.
+
+### Stage 3 — Complete admin functionality
+
+- Implement the box-office ledger.
+- Implement event creation.
+- Implement editing.
+- Implement adding seats.
+- Implement deletion.
+- Implement inventory visualization.
+- Verify administrator workflows.
+
+### Stage 4 — Integration and quality
+
+- Run all tests.
+- Verify backend and frontend builds.
+- Complete full-stack integration checks.
+- Review accessibility.
+- Review responsive layouts.
+- Inspect production bundle.
+- Measure performance where possible.
+- Refine visual details.
+- Add optional printing only if mandatory work is complete.
+
+### Stage 5 — Documentation and submission readiness
+
+- Update README.
+- Document design decisions.
+- Document dependencies and licences.
+- Document security decisions.
+- Update test reports.
+- Capture application screenshots.
+- Document known limitations.
+- Prepare deployment configuration as appropriate.
+- Preserve AI usage records.
+
+Do not allow visual exploration or optional features to delay required functionality.
+
+## 29. Git workflow and AI attribution
+
+Follow the existing project Git workflow.
+
+Preserve meaningful Red-Green-Refactor checkpoints.
+
+After writing a legitimate failing test, report the RED checkpoint before implementing the corresponding production logic so that I can review and commit it.
+
+After implementation, report the GREEN checkpoint.
+
+Use REFACTOR checkpoints when meaningful.
+
+Keep commit messages short and descriptive.
+
+Do not automatically commit or push.
+
+Do not rewrite existing Git history.
+
+Do not fabricate TDD checkpoints.
+
+For proposed AI-assisted commits, use:
+
+Co-authored-by: Codex <codex@example.invalid>
+
+Follow the existing project's attribution convention unless the original assessment requires a different format.
+
+Flag any attribution discrepancy for documentation.
+
+Preserve complete AI conversation records as required by the assessment.
+
+Do not fabricate human-only contributions.
+
+## 30. Reporting requirements
+
+At each completed stage, provide a concise report containing:
+
+- Implemented functionality.
+- Important files changed.
+- Relevant tests written.
+- Actual verification results.
+- Dependencies introduced and why.
+- Design decisions.
+- Research references that influenced the design.
+- Screenshots where available.
+- Known limitations.
+- Genuine blockers.
+- Proposed commit messages.
+- Next recommended implementation step.
+
+Be transparent about incomplete work.
+
+Do not claim tests were executed if they were not.
+
+Do not claim external research, browser verification or skill usage that did not occur.
+
+Do not hide errors.
+
+## 31. Definition of done
+
+The final application must:
+
+- Satisfy the original Incubyte assessment.
+- Integrate with the actual backend.
+- Support all required customer and admin operations.
+- Preserve backend behavior.
+- Demonstrate original Counterfoil visual identity.
+- Have a coherent component system.
+- Handle concurrency conflicts gracefully.
+- Preserve historical booking prices.
+- Provide meaningful loading and error states.
+- Be responsive.
+- Be keyboard accessible.
+- Use appropriate security practices.
+- Avoid unnecessary dependencies.
+- Pass relevant tests.
+- Pass type checking.
+- Pass linting.
+- Pass formatting checks.
+- Pass production builds.
+- Include accurate documentation.
+- Include actual verification evidence.
+
+A visually impressive application with broken functionality is unacceptable.
+
+A functional application with generic AI-generated styling is also not the goal.
+
+Build a cohesive product that demonstrates both design craftsmanship and engineering judgment.
+
+## 32. Start now
+
+Begin by inspecting the repository, actual API contracts, available skills, installed dependencies and attached Counterfoil reference.
+
+Perform focused design research using the resources above.
+
+Report a concise implementation plan, dependency decisions, selected creative direction and any genuine blockers.
+
+Then proceed into Stage 1 using the established TDD checkpoint workflow.
+
+Do not ask me to approve minor visual decisions that can be professionally resolved from the reference and design specification.
+
+However, stop before consequential backend changes, security architecture changes, unsupported business assumptions or destructive operations.
+
+Use actual browser screenshots to refine the initial visual implementation.
+
+Preserve the Counterfoil concept throughout.
+
+Make this feel like an original, carefully designed product, not another application generated from a template.

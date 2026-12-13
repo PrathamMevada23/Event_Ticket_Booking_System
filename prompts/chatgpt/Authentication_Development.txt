@@ -33,7 +33,7 @@ Admin authorization
 
 
 
-Verified RED for POST /api/auth/register. Added 14 tests in [auth-register.test.ts](/Users/prathammevada/Desktop/Event_Booking_System/backend/tests/integration/auth-register.test.ts). All 14 reached Express and failed with 404 because the route is absent. The existing 50 integration tests and 33 unit and HTTP tests passed. Type checking, linting, formatting, and a native Argon2id verification smoke test also passed.
+Verified RED for POST /api/auth/register. Added 14 tests in [auth-register.test.ts]([redacted-home]/Desktop/Event_Booking_System/backend/tests/integration/auth-register.test.ts). All 14 reached Express and failed with 404 because the route is absent. The existing 50 integration tests and 33 unit and HTTP tests passed. Type checking, linting, formatting, and a native Argon2id verification smoke test also passed.
 
 The suite covers persisted registration, email normalization, duplicates including concurrent requests, invalid and missing fields, password validation, Argon2id verification with distinct salts, the default customer role, admin self-registration rejection, and exclusion of plaintext passwords and hashes from responses. The only changes are the tests and the Argon2 test dependency. I stopped before implementation, commit, or push.
 
@@ -108,7 +108,7 @@ GREEN target97/97
 
 POST /api/auth/register is GREEN. All 19 registration tests passed, along with the 83 existing backend tests and the frontend test. Type checking, linting, formatting, and builds passed in both packages. A compiled-server smoke test confirmed 201 for registration, 409 for duplicates, and a sanitized 400 for malformed JSON.
 
-The [registration module](/Users/prathammevada/Desktop/Event_Booking_System/backend/src/features/auth) separates Zod validation, password hashing, and persistence. It trims and lowercases email, validates passwords from 8 to 128 Unicode code points, and rejects client-supplied roles. Argon2id uses 19,456 KiB, 2 iterations, and 1 lane.
+The [registration module]([redacted-home]/Desktop/Event_Booking_System/backend/src/features/auth) separates Zod validation, password hashing, and persistence. It trims and lowercases email, validates passwords from 8 to 128 Unicode code points, and rejects client-supplied roles. Argon2id uses 19,456 KiB, 2 iterations, and 1 lane.
 
 A parameterized PostgreSQL insert relies on the email uniqueness constraint to handle concurrent requests and on the database default to assign customer. The 201 response contains only { user: { id, email, role } }. Error responses omit credentials and internal details, and the smoke test found no password or hash in server output. Registration issues no JWT.
 

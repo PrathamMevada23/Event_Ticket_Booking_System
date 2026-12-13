@@ -54,7 +54,7 @@ npm notice run event-booking-backend@0.0.0 test:integration
 npm notice run node --env-file-if-exists=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts
 .env.test not found. Continuing without it.
 
- RUN  v4.1.12 /Users/prathammevada/Desktop/Event_Booking_System/backend
+ RUN  v4.1.12 [redacted-home]/Desktop/Event_Booking_System/backend
 
  ❯ tests/integration/users-schema.test.ts (0 test)
  ❯ tests/integration/postgres.test.ts (1 test | 1 failed) 2ms
@@ -226,7 +226,7 @@ npm run test:integration
 npm notice run event-booking-backend@0.0.0 test:integration
 npm notice run node --env-file-if-exists=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts
 
- RUN  v4.1.12 /Users/prathammevada/Desktop/Event_Booking_System/backend
+ RUN  v4.1.12 [redacted-home]/Desktop/Event_Booking_System/backend
 
  ❯ tests/integration/users-schema.test.ts (15 tests | 2 failed) 46ms
    ✓ users exists as a table 4ms
@@ -439,7 +439,7 @@ git config user.email
 
 Configure your correct identity:
 
-git config user.name "Pratham Mevada"
+git config user.name "[redacted-name]"
 git config user.email "YOUR_GITHUB_VERIFIED_EMAIL"
 
 This will ensure future commits use your intended identity.
@@ -505,7 +505,7 @@ We'll accelerate from here. No unnecessary micro-level TDD cycles for individual
 
 Share Codex's RED report once available, and we'll implement both migrations together.
 
-Added 24 integration tests in [events-bookings-schema.test.ts](/Users/prathammevada/Desktop/Event_Booking_System/backend/tests/integration/events-bookings-schema.test.ts) covering UUID keys, event-code uniqueness, required fields, price and inventory bounds, booking foreign keys and deletion restrictions, ticket quantities, BIGINT totals, statuses, and timestamps. Each test runs in a transaction that rolls back. I left all SQL migrations untouched.
+Added 24 integration tests in [events-bookings-schema.test.ts]([redacted-home]/Desktop/Event_Booking_System/backend/tests/integration/events-bookings-schema.test.ts) covering UUID keys, event-code uniqueness, required fields, price and inventory bounds, booking foreign keys and deletion restrictions, ticket quantities, BIGINT totals, statuses, and timestamps. Each test runs in a transaction that rolls back. I left all SQL migrations untouched.
 
 Verified RED. All 24 new tests failed because PostgreSQL reported missing events or bookings relations (42P01). All 16 existing integration tests and 27 backend unit and HTTP tests passed. Type checking, linting, and formatting also passed.
 
@@ -668,7 +668,7 @@ backend % npm run test:integration
 npm notice run event-booking-backend@0.0.0 test:integration
 npm notice run node --env-file-if-exists=.env.test ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts
 
- RUN  v4.1.12 /Users/prathammevada/Desktop/Event_Booking_System/backend
+ RUN  v4.1.12 [redacted-home]/Desktop/Event_Booking_System/backend
 
  ✓ tests/integration/events-bookings-schema.test.ts (24 tests) 75ms
  ✓ tests/integration/users-schema.test.ts (15 tests) 28ms

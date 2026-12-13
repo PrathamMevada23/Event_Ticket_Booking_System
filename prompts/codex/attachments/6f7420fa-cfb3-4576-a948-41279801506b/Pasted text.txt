@@ -1,0 +1,318 @@
+Act as a senior software craftsperson and full-stack engineer who follows Extreme Programming, Test-Driven Development, Spec-Driven Development, SOLID, YAGNI, KISS and DRY principles pragmatically.
+
+## Project Context
+
+We are building an Event Ticket Booking System for the Incubyte Software Craftsperson Internship assessment.
+
+This is an AI-assisted assessment where engineering judgment, code quality, genuine TDD, problem-solving, ownership, and transparency are more important than generating large amounts of code.
+
+The official Event Ticket Booking System Incubyte Assessment PDF is the ultimate source of truth. Do not introduce requirements that contradict it.
+
+## Current Task — Phase 0 Only
+
+Initialize a fresh Git repository and establish a minimal, clean, maintainable project structure.
+
+Do not implement business functionality yet.
+
+## Finalized Technology Stack
+
+- Language: TypeScript with strict mode
+- Runtime: Node.js LTS
+- Backend: Express
+- Frontend: React + Vite
+- Styling: Tailwind CSS
+- Database: PostgreSQL
+- Database access: node-postgres (`pg`) with parameterized raw SQL
+- Database migrations: Versioned SQL files
+- Runtime validation: Zod
+- Authentication: JWT
+- Password hashing: Argon2id
+- Frontend routing: React Router
+- Server state: TanStack Query
+- Client state: React hooks and Context when necessary
+- Backend testing: Vitest + Supertest
+- Frontend testing: Vitest + React Testing Library
+- Code formatting and linting: ESLint + Prettier
+- Package manager: npm
+- Local database: PostgreSQL through Docker Compose
+- CI: GitHub Actions
+- Planned deployment: Render + Neon PostgreSQL
+- Deployment architecture: Same-origin, with Express serving the compiled React frontend in production
+
+Use compatible stable dependency versions. Verify compatibility instead of blindly installing the latest version of every package.
+
+Install only dependencies necessary for the current phase. Add feature-specific dependencies when their corresponding TDD cycles require them.
+
+## Architecture
+
+Use a feature-based modular monolith with lightweight separation of responsibilities.
+
+The eventual request flow should be:
+
+HTTP request → Middleware → Feature route → Business logic → Parameterized SQL → PostgreSQL
+
+Avoid unnecessary abstraction layers, generic repositories, factories, dependency injection frameworks, microservices, Redis, message queues and other unrequested infrastructure.
+
+## Target Project Structure
+
+```text
+event-ticket-booking/
+├── backend/
+│   ├── src/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── events/
+│   │   │   └── bookings/
+│   │   ├── middleware/
+│   │   ├── database/
+│   │   ├── config/
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── migrations/
+│   ├── tests/
+│   │   ├── unit/
+│   │   ├── integration/
+│   │   └── helpers/
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   └── vitest.config.ts
+├── frontend/
+│   ├── src/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── events/
+│   │   │   └── bookings/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── lib/
+│   │   ├── styles/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── tests/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   └── vitest.config.ts
+├── docs/
+├── prompts/
+│   ├── chatgpt/
+│   ├── claude/
+│   ├── opencode/
+│   └── codex/
+├── .github/
+│   └── workflows/
+├── docker-compose.yml
+├── .editorconfig
+├── .gitignore
+├── .prettierignore
+├── README.md
+└── AGENTS.md
+```
+
+This is a target structure, not a requirement to create every directory or file immediately.
+
+Create files and feature directories only when needed. Do not populate the project with empty controllers, services, repositories, models, placeholder classes or speculative abstractions.
+
+## Phase 0 Requirements
+
+### 1. Repository Initialization
+
+- Verify that the working directory is appropriate and contains no unrelated project files.
+- Initialize a completely fresh Git repository.
+- Use `main` as the default branch.
+- Do not reuse, clone or adapt any previous assessment repository.
+- Preserve genuine commit timestamps and history.
+- Do not configure a remote or publish anything without my approval.
+
+### 2. Backend Setup
+
+- Configure Node.js, Express and strict TypeScript.
+- Separate application construction (`app.ts`) from server startup (`server.ts`) so Supertest can test the application without starting a permanent HTTP server.
+- Configure development, build, start, type-check, lint and test commands.
+- Configure Vitest and Supertest.
+- Do not implement authentication, events, bookings or business middleware yet.
+- Do not create database schemas or migrations yet.
+
+### 3. Frontend Setup
+
+- Initialize a minimal React + TypeScript application using Vite.
+- Configure Tailwind CSS correctly for the selected version.
+- Configure Vitest and React Testing Library.
+- Configure development, build, lint, type-check and test commands.
+- Remove unnecessary Vite starter assets and demo components.
+- Configure the Vite development proxy for `/api`.
+- Do not build the actual application UI yet.
+
+### 4. Database Infrastructure
+
+- Create a PostgreSQL-only Docker Compose configuration.
+- Use a pinned PostgreSQL major version.
+- Configure persistent local storage and a database health check.
+- Provide a separate test database configuration.
+- Ensure destructive integration tests can never accidentally target the deployed Neon database.
+- Provide environment variable examples without real secrets.
+- Do not create application tables or implement database access logic yet.
+
+### 5. Testing Infrastructure
+
+- Set up separate unit and integration test execution where appropriate.
+- Ensure integration test files sharing the same test database run serially.
+- Preserve the ability to execute concurrent requests inside individual concurrency tests.
+- Configure backend coverage reporting.
+- Add only meaningful environment or tooling verification tests if necessary.
+- Do not write placeholder tests such as `expect(true).toBe(true)`.
+- Do not claim business logic coverage during scaffolding.
+
+### 6. Git and Code Quality
+
+Configure sensible ignore rules for:
+
+- node_modules
+- Build output
+- Coverage output
+- Environment files containing secrets
+- Logs
+- OS-generated files
+- Temporary files
+
+Do not ignore:
+
+- `.env.example`
+- Dependency lockfiles
+- Required documentation
+- The `prompts/` directory
+- Future assessment test reports
+
+Configure ESLint, Prettier and EditorConfig without unnecessarily strict or conflicting rules.
+
+### 7. Documentation
+
+Create a concise initial README containing:
+
+- Project name
+- Assessment context
+- Current project status
+- Technology stack
+- Prerequisites
+- Local setup commands
+- Development and test commands
+- A section titled exactly `My AI Usage`
+
+Do not claim that any unfinished functionality has been implemented.
+
+Create documentation directories for the upcoming specification, architecture decisions, API contracts and test report. Do not invent their contents yet.
+
+### 8. AI Transparency
+
+This assessment has strict AI usage requirements.
+
+For every commit involving AI assistance, include the actual AI tool as a co-author using the following format, with two blank lines before the trailer:
+
+```text
+Co-authored-by: AI Tool Name <AI@users.noreply.github.com>
+```
+
+Use the real tool name rather than the placeholder.
+
+Acknowledge other AI tools if their work contributed to that commit.
+
+Preserve all AI conversation history in its original saved or exported format under `prompts/`.
+
+Do not generate fictional transcripts, summarize original conversations, edit their contents, or claim that conversation history was exported when it was not.
+
+If you cannot export your own conversation history, explain exactly what I need to do manually.
+
+### 9. AGENTS.md — Development Guardrails
+
+Create a concise AGENTS.md that establishes the following rules for all future coding agents:
+
+- The official assessment PDF is the source of truth.
+- Follow Spec-Driven Development before implementing features.
+- Write a failing test before writing production functionality.
+- Run the test and observe the intended failure.
+- Implement the minimum code required to pass the test.
+- Refactor only when there is a meaningful improvement.
+- Run the relevant tests after changes.
+- Do not manufacture TDD evidence.
+- Never rewrite Git history to simulate test-first development.
+- Do not implement multiple unrelated features in one task.
+- Prefer simple, readable solutions.
+- Explain significant technical decisions and alternatives.
+- Use parameterized SQL.
+- Keep secrets outside source control.
+- Maintain honest AI attribution and complete conversation history.
+- Never proceed to the next implementation phase without my approval.
+
+## Important Architectural Constraints for Later Phases
+
+Document these as future constraints, but do not implement them now:
+
+- PostgreSQL is the authoritative source of ticket inventory.
+- Booking and cancellation must be transactional.
+- Event inventory mutations use consistent event-first row-level locking.
+- Event eligibility is checked against database time after lock acquisition.
+- Booking totals preserve the price at booking time.
+- Capacity and available seats must remain consistent.
+- Authorization is enforced on the backend.
+- Failed operations must not leave partial state changes.
+- No automatic blind retry of booking mutations.
+- No destructive tests against the hosted demonstration database.
+
+## Execution Protocol
+
+Before making changes:
+
+1. Inspect the working environment.
+2. Verify Node.js, npm, Git and Docker availability.
+3. Explain your proposed scaffolding approach.
+4. Identify any compatibility risks or decisions that require attention.
+
+Then execute the scaffolding.
+
+After scaffolding:
+
+- Verify dependency installation.
+- Run linting.
+- Run TypeScript checks.
+- Run configured test commands.
+- Run backend and frontend builds.
+- Validate Docker Compose configuration.
+- Verify that no secrets or generated dependency files are staged.
+- Show the actual project structure.
+- Show Git status.
+
+Report actual command results. Never claim a command passed if it was not executed.
+
+## Git Commit Policy for This Phase
+
+Prepare the initial scaffolding commit with a descriptive message, such as:
+
+```text
+chore: initialize project scaffolding and development tooling
+```
+
+Include the mandatory AI co-author trailers.
+
+Show me the proposed commit message and staged changes before committing. Do not commit until I approve.
+
+## Expected Final Response
+
+Provide a concise report containing:
+
+1. What was created.
+2. Actual directory structure.
+3. Installed dependencies and why they are necessary.
+4. Commands executed and their actual results.
+5. Technical decisions and their reasoning.
+6. Any blockers, limitations or unresolved issues.
+7. Proposed initial Git commit.
+8. Manual steps required from me.
+
+Stop after completing Phase 0.
+
+Do not start authentication, database schema design, event management, booking functionality or frontend feature implementation.
+
+The goal is a clean, verified foundation for genuine TDD, not a prematurely generated application.
