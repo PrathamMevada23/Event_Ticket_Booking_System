@@ -41,3 +41,18 @@ Git recognizes co-author trailers in 27 of 31 commits. Of those, 23 use the asse
 - GitHub displayed the name Codex with the account [@ai](https://github.com/ai) on [3b3eb41](https://github.com/PrathamMevada23/Event_Ticket_Booking_System/commit/3b3eb41). The required address matches a [legacy username-based noreply address](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference). GitHub account association is not evidence of participation by that person. See [GitHub co-author guidance](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors).
 
 Keep the historical commits intact. Disclose the discrepancies and confirm the required email with the assessor. Earlier Git objects still contain pre-redaction personal metadata. Review exposure before making a repository or share link public. A Git bundle includes historic objects too.
+
+## Targeted reference image redaction
+
+The native Codex transcript ending in `01a26b6c-b7e2-7112-8149-6a3ac1a4bc7d.jsonl` received the assessment-permitted privacy redaction for third-party information. Four reference images were edited to remove names, profile imagery, and machine-readable passes or associated identifiers. The four originals appeared in records 413, 951 and 1941. Only those 12 embedded PNG payloads changed. The native record order and surrounding content are preserved.
+
+The four unpublished commits were reconstructed with their original messages, author and committer dates, and attribution. The published base and the earlier audit checkpoint are unchanged.
+
+| Original commit | Reconstructed commit |
+| --- | --- |
+| `98beb2647283` | `64b8b3a8a141` |
+| `089b64f011a1` | `44c0d58c7570` |
+| `eaaa9cbc5fd0` | `428dba426d16` |
+| `a3064f4ad2cd` | `6c99b0250b80` |
+
+The original images are absent from the reconstructed branch. The private local recovery reference retains the original branch for recovery and is excluded from publication.
